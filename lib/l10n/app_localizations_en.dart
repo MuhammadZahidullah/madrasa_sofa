@@ -558,4 +558,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noClassesAssignedToYou =>
       'No classes have been assigned to you yet.';
+
+  @override
+  String get present => 'Present';
+
+  @override
+  String get absent => 'Absent';
+
+  @override
+  String get leave => 'Leave';
+
+  @override
+  String get saveAttendance => 'Save Attendance';
+
+  @override
+  String get attendanceSavedSuccess => 'Attendance saved successfully.';
+
+  @override
+  String get markAtLeastOneStudent => 'Please mark at least one student.';
+
+  @override
+  String attendanceDate(String date) {
+    return 'Attendance Date: $date';
+  }
 }

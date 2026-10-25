@@ -46,3 +46,13 @@ app.*.map.json
 
 # Node dependencies
 scripts/node_modules/
+
+# Firebase Emulator testing
+test_rules/node_modules/
+test_rules/*-debug.log
+test_rules/*.log
+test_rules/*.backup
+test_rules/.firebase/
+
+# Temporary debugging files
+fix.dart

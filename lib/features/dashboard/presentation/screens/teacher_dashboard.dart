@@ -4,6 +4,7 @@ import 'package:madrasa_soffa/l10n/app_localizations.dart';
 import 'package:madrasa_soffa/features/auth/presentation/providers/auth_provider.dart';
 import 'package:madrasa_soffa/core/localization/locale_provider.dart';
 import 'package:madrasa_soffa/features/dashboard/presentation/screens/teacher_my_classes_screen.dart';
+import 'package:madrasa_soffa/features/attendance/presentation/screens/teacher_attendance_classes_screen.dart';
 
 class TeacherDashboard extends StatelessWidget {
   const TeacherDashboard({super.key});
@@ -35,6 +36,13 @@ class TeacherDashboard extends StatelessWidget {
                 '${l10n.welcome}, ${user?.name ?? ""}',
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
+              Builder(
+                builder: (context) {
+                  debugPrint('=== DEBUG LOG: AUTH ===');
+                  debugPrint('AppUser.teacherId: ${user?.teacherId}');
+                  return const SizedBox.shrink();
+                },
+              ),
               const SizedBox(height: 24),
               GridView.count(
                 crossAxisCount: 2,
@@ -60,6 +68,13 @@ class TeacherDashboard extends StatelessWidget {
                     context,
                     l10n.takeAttendance,
                     Icons.check_circle_outline,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const TeacherAttendanceClassesScreen(),
+                        ),
+                      );
+                    },
                   ),
                   _buildDashboardCard(
                     context,

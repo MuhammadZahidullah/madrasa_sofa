@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import '../models/madrasa_class_model.dart';
 
 abstract class ClassRemoteDataSource {
@@ -22,9 +23,13 @@ class ClassRemoteDataSourceImpl implements ClassRemoteDataSource {
         .orderBy('sortOrder')
         .get();
 
-    return snapshot.docs
-        .map((doc) => MadrasaClassModel.fromFirestore(doc))
-        .toList();
+    debugPrint('=== DEBUG LOG: CLASSES ===');
+    debugPrint('CLASSES: number returned by fetchClasses: ${snapshot.docs.length}');
+    return snapshot.docs.map((doc) {
+      final c = MadrasaClassModel.fromFirestore(doc);
+      debugPrint('CLASS: id=${c.id}, nameEn=${c.nameEn}, isActive=${c.isActive}');
+      return c;
+    }).toList();
   }
 
   @override

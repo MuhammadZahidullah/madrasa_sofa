@@ -229,5 +229,19 @@
   "noAssignmentsAdded": "No teaching assignments added.",
   "assignment": "Assignment",
   "teacherNotLinked": "Teacher account is not linked to a profile. Please contact the administrator.",
-  "noClassesAssignedToYou": "No classes have been assigned to you yet."
+  "noClassesAssignedToYou": "No classes have been assigned to you yet.",
+  "present": "Present",
+  "absent": "Absent",
+  "leave": "Leave",
+  "saveAttendance": "Save Attendance",
+  "attendanceSavedSuccess": "Attendance saved successfully.",
+  "markAtLeastOneStudent": "Please mark at least one student.",
+  "attendanceDate": "Attendance Date: {date}",
+  "@attendanceDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

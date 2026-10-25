@@ -1,0 +1,13 @@
+{
+  "name": "madrasa-rules-test",
+  "version": "1.0.0",
+  "description": "Isolated Firestore security rules test (no production connection)",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node firestore_rules_test.js"
+  },
+  "dependencies": {
+    "@firebase/rules-unit-testing": "^3.0.4",
+    "firebase-admin": "^12.0.0"
+  }
+}

@@ -1,0 +1,337 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ============================================================
+    // AUTH / ROLE HELPERS
+    // ============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function userExists() {
+      return isAuthenticated()
+        && exists(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        );
+    }
+
+    function getUserData() {
+      return get(
+        /databases/$(database)/documents/users/$(request.auth.uid)
+      ).data;
+    }
+
+    function isAdmin() {
+      return userExists()
+        && getUserData().role == 'admin'
+        && getUserData().isActive == true;
+    }
+
+    function isActiveTeacher() {
+      return userExists()
+        && getUserData().role == 'teacher'
+        && getUserData().isActive == true
+        && getUserData().teacherId is string
+        && getUserData().teacherId != '';
+    }
+
+    function currentTeacherId() {
+      return getUserData().teacherId;
+    }
+
+    function isSelfTeacherProfile(teacherId) {
+      return isActiveTeacher()
+        && currentTeacherId() == teacherId;
+    }
+
+    // ============================================================
+    // TEACHER -> CLASS AUTHORIZATION
+    //
+    // Expected document ID:
+    // teacherClassAccess/{teacherId_classId}
+    //
+    // Example:
+    // V2xU2I5M2uc4VVfwSTGK_class_1
+    // ============================================================
+
+    function canTeacherAccessClass(classId) {
+      let accessId = currentTeacherId() + '_' + classId;
+
+      let accessPath =
+        /databases/$(database)/documents/teacherClassAccess/$(accessId);
+
+      return isActiveTeacher()
+        && classId is string
+        && classId != ''
+        && exists(accessPath)
+        && get(accessPath).data.teacherId == currentTeacherId()
+        && get(accessPath).data.classId == classId
+        && get(accessPath).data.isActive == true;
+    }
+
+    // ============================================================
+    // ATTENDANCE VALIDATION
+    // ============================================================
+
+    function isValidAttendanceData(data) {
+      return data.keys().hasAll([
+          'studentId',
+          'classId',
+          'teacherId',
+          'dateKey',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'studentId',
+          'classId',
+          'teacherId',
+          'dateKey',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.studentId is string
+        && data.studentId != ''
+        && data.classId is string
+        && data.classId != ''
+        && data.teacherId is string
+        && data.teacherId != ''
+        && data.dateKey is string
+        && data.dateKey != ''
+        && data.status is string
+        && data.status in [
+          'present',
+          'absent',
+          'leave'
+        ]
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isStudentEnrolledInClass(studentId, classId) {
+      let studentPath =
+        /databases/$(database)/documents/students/$(studentId);
+
+      return studentId is string
+        && studentId != ''
+        && classId is string
+        && classId != ''
+        && exists(studentPath)
+        && get(studentPath).data.classId == classId;
+    }
+
+    // ============================================================
+    // USERS
+    // ============================================================
+
+    match /users/{uid} {
+
+      // User can read their own account.
+      // Admin can read all users.
+      allow read: if isAuthenticated()
+        && (
+          request.auth.uid == uid
+          || isAdmin()
+        );
+
+      // Only Admin manages user documents for now.
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ============================================================
+    // CLASSES
+    // ============================================================
+
+    match /classes/{classId} {
+
+      // Teachers currently fetch class metadata globally.
+      allow read: if isAdmin()
+        || isActiveTeacher();
+
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ============================================================
+    // SUBJECTS
+    // ============================================================
+
+    match /subjects/{subjectId} {
+
+      // Teachers currently fetch subject metadata globally.
+      allow read: if isAdmin()
+        || isActiveTeacher();
+
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ============================================================
+    // TEACHERS
+    // ============================================================
+
+    match /teachers/{teacherId} {
+
+      // Admin sees all teacher profiles.
+      // Teacher sees only their linked teacher profile.
+      allow read: if isAdmin()
+        || isSelfTeacherProfile(teacherId);
+
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ============================================================
+    // TEACHING ASSIGNMENTS
+    // ============================================================
+
+    match /teachingAssignments/{assignmentId} {
+
+      // IMPORTANT:
+      // Teacher-side query must include:
+      //
+      // where('teacherId', isEqualTo: currentTeacherId)
+      //
+      // Firestore rules are not filters.
+      allow read: if isAdmin()
+        || (
+          isActiveTeacher()
+          && resource.data.teacherId == currentTeacherId()
+        );
+
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ============================================================
+    // TEACHER CLASS ACCESS
+    //
+    // This collection is an authorization index.
+    // Flutter teacher UI should NOT use it as its academic source
+    // of truth.
+    // ============================================================
+
+    match /teacherClassAccess/{accessId} {
+
+      // Only Admin manages or directly reads authorization records.
+      // Security rules can still use get()/exists() on these docs.
+      allow read, create, update, delete: if isAdmin();
+    }
+
+    // ============================================================
+    // STUDENTS
+    // ============================================================
+
+    match /students/{studentId} {
+
+      // Admin can read all students.
+      //
+      // Teacher can only read students whose class has a valid
+      // teacherClassAccess document.
+      //
+      // Teacher-side collection queries must constrain classId.
+      allow read: if isAdmin()
+        || (
+          isActiveTeacher()
+          && canTeacherAccessClass(resource.data.classId)
+        );
+
+      // Student management remains Admin-only for now.
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ============================================================
+    // ATTENDANCE
+    // ============================================================
+
+    match /attendance/{attendanceId} {
+
+      // Admin can read all attendance.
+      //
+      // Teacher can only read attendance belonging to an
+      // authorized class.
+      allow read: if isAdmin()
+        || (
+          isActiveTeacher()
+          && canTeacherAccessClass(resource.data.classId)
+        );
+
+      // ----------------------------------------------------------
+      // CREATE
+      // ----------------------------------------------------------
+
+      allow create: if isAdmin()
+        || (
+          isActiveTeacher()
+
+          // Teacher must have access to this class.
+          && canTeacherAccessClass(
+            request.resource.data.classId
+          )
+
+          // Saved teacher must be the currently logged-in teacher.
+          && request.resource.data.teacherId
+              == currentTeacherId()
+
+          // Validate attendance schema and values.
+          && isValidAttendanceData(
+            request.resource.data
+          )
+
+          // Student must really belong to this class.
+          && isStudentEnrolledInClass(
+            request.resource.data.studentId,
+            request.resource.data.classId
+          )
+        );
+
+      // ----------------------------------------------------------
+      // UPDATE
+      // ----------------------------------------------------------
+
+      allow update: if isAdmin()
+        || (
+          isActiveTeacher()
+
+          // Teacher must have access to both old and new class.
+          && canTeacherAccessClass(
+            resource.data.classId
+          )
+          && canTeacherAccessClass(
+            request.resource.data.classId
+          )
+
+          // Prevent moving an attendance record to another class.
+          && request.resource.data.classId
+              == resource.data.classId
+
+          // Prevent changing which student this record belongs to.
+          && request.resource.data.studentId
+              == resource.data.studentId
+
+          // Prevent changing the attendance date.
+          && request.resource.data.dateKey
+              == resource.data.dateKey
+
+          // Last teacher saving becomes teacherId.
+          && request.resource.data.teacherId
+              == currentTeacherId()
+
+          // Validate complete updated document.
+          && isValidAttendanceData(
+            request.resource.data
+          )
+
+          // Verify student still belongs to this class.
+          && isStudentEnrolledInClass(
+            request.resource.data.studentId,
+            request.resource.data.classId
+          )
+        );
+
+      // Teachers cannot delete attendance.
+      allow delete: if isAdmin();
+    }
+  }
+}

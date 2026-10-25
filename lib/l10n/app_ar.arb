@@ -177,5 +177,12 @@
   "noAssignmentsAdded": "لم تتم إضافة مهام تدريس.",
   "assignment": "مهمة",
   "teacherNotLinked": "حساب المعلم غير مرتبط بملف تعريف. يرجى الاتصال بالمسؤول.",
-  "noClassesAssignedToYou": "لم يتم تعيين أي فصول لك حتى الآن."
+  "noClassesAssignedToYou": "لم يتم تعيين أي فصول لك حتى الآن.",
+  "present": "حاضر",
+  "absent": "غائب",
+  "leave": "إجازة",
+  "saveAttendance": "حفظ الحضور",
+  "attendanceSavedSuccess": "تم حفظ الحضور بنجاح.",
+  "markAtLeastOneStudent": "يرجى تحديد طالب واحد على الأقل.",
+  "attendanceDate": "تاريخ الحضور: {date}"
 }

@@ -557,4 +557,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noClassesAssignedToYou => 'لم يتم تعيين أي فصول لك حتى الآن.';
+
+  @override
+  String get present => 'حاضر';
+
+  @override
+  String get absent => 'غائب';
+
+  @override
+  String get leave => 'إجازة';
+
+  @override
+  String get saveAttendance => 'حفظ الحضور';
+
+  @override
+  String get attendanceSavedSuccess => 'تم حفظ الحضور بنجاح.';
+
+  @override
+  String get markAtLeastOneStudent => 'يرجى تحديد طالب واحد على الأقل.';
+
+  @override
+  String attendanceDate(String date) {
+    return 'تاريخ الحضور: $date';
+  }
 }

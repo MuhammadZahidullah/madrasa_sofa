@@ -36,8 +36,8 @@ class _TeacherMyClassesScreenState extends State<TeacherMyClassesScreen> {
       // Load all required data
       await Future.wait([
         assignmentsProvider.fetchAssignmentsForTeacher(teacherId),
-        if (classProvider.classes.isEmpty) classProvider.fetchClasses(),
-        if (subjectProvider.subjects.isEmpty) subjectProvider.fetchSubjects(),
+        classProvider.fetchClasses(),
+        subjectProvider.fetchSubjects(),
       ]);
     }
 
@@ -118,12 +118,18 @@ class _TeacherMyClassesScreenState extends State<TeacherMyClassesScreen> {
           }
           
           // Check resolution for debug and to prevent incorrectly showing a completely empty list
+          debugPrint('=== DEBUG LOG: MY CLASSES ===');
           int validClassesCount = 0;
           for (var classId in classToSubjects.keys) {
+            debugPrint('MY CLASSES: resolving classId $classId');
             final madrasaClass = classProvider.getClassById(classId);
+            debugPrint('MY CLASSES: result of getClassById($classId): $madrasaClass');
+            
             bool classResolved = madrasaClass != null && madrasaClass.isActive;
             if (classResolved) {
               validClassesCount++;
+            } else {
+              debugPrint('MY CLASSES: class skipped. WHY: madrasaClass is ${madrasaClass == null ? "null" : (!madrasaClass.isActive ? "inactive" : "unknown")}');
             }
           }
 

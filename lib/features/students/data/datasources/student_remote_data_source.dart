@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/student_model.dart';
 
@@ -23,11 +24,38 @@ class StudentRemoteDataSourceImpl implements StudentRemoteDataSource {
 
   @override
   Future<List<StudentModel>> getStudentsByClassId(String classId) async {
-    final snapshot = await firestore
-        .collection('students')
-        .where('classId', isEqualTo: classId)
-        .get();
-    return snapshot.docs.map((doc) => StudentModel.fromFirestore(doc)).toList();
+    debugPrint('=== DIAGNOSTIC START: Class 1 Student Read Permissions ===');
+    debugPrint('DIAGNOSTIC: classId = $classId');
+
+    // [Test 1] Single-document get (Direct document read for existing Class 1 test student)
+    const String testStudentDocId = 'uTm6W6fAJDeUx6nifBPF';
+    try {
+      debugPrint('DIAGNOSTIC [1/2] SINGLE-DOC GET: Reading /students/$testStudentDocId...');
+      final docSnap = await firestore.collection('students').doc(testStudentDocId).get();
+      debugPrint('DIAGNOSTIC [1/2] SINGLE-DOC GET RESULT: SUCCESS (exists: ${docSnap.exists}, id: ${docSnap.id})');
+      if (docSnap.exists && docSnap.data() != null) {
+        final data = docSnap.data()!;
+        debugPrint('DIAGNOSTIC [1/2] SINGLE-DOC GET DATA: classId=${data['classId']}, isActive=${data['isActive']}, name=${data['name']}');
+      }
+    } catch (e) {
+      debugPrint('DIAGNOSTIC [1/2] SINGLE-DOC GET RESULT: PERMISSION_DENIED / ERROR: $e');
+    }
+
+    // [Test 2] Collection query (classId == class_1)
+    try {
+      debugPrint('DIAGNOSTIC [2/2] COLLECTION QUERY: Querying /students where classId == $classId...');
+      final snapshot = await firestore
+          .collection('students')
+          .where('classId', isEqualTo: classId)
+          .get();
+      debugPrint('DIAGNOSTIC [2/2] COLLECTION QUERY RESULT: SUCCESS (docs count: ${snapshot.docs.length})');
+      debugPrint('=== DIAGNOSTIC END: Class 1 Student Read Permissions ===');
+      return snapshot.docs.map((doc) => StudentModel.fromFirestore(doc)).toList();
+    } catch (e) {
+      debugPrint('DIAGNOSTIC [2/2] COLLECTION QUERY RESULT: PERMISSION_DENIED / ERROR: $e');
+      debugPrint('=== DIAGNOSTIC END: Class 1 Student Read Permissions ===');
+      rethrow;
+    }
   }
 
   @override

@@ -3,13 +3,19 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:madrasa_soffa/l10n/app_localizations.dart';
 import 'package:madrasa_soffa/core/localization/locale_provider.dart';
 import 'package:madrasa_soffa/core/theme/app_theme.dart';
-import 'package:madrasa_soffa/providers/attendance_provider.dart';
+import 'package:madrasa_soffa/providers/attendance_provider.dart' as legacy_attendance;
 import 'package:madrasa_soffa/providers/class_provider.dart';
 import 'package:madrasa_soffa/providers/fee_provider.dart';
 import 'package:madrasa_soffa/providers/lesson_provider.dart';
 import 'package:madrasa_soffa/providers/student_provider.dart' as legacy;
 import 'package:madrasa_soffa/providers/teacher_provider.dart' as legacy_teacher;
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:madrasa_soffa/features/attendance/data/datasources/attendance_remote_data_source.dart';
+import 'package:madrasa_soffa/features/attendance/data/repositories/attendance_repository_impl.dart';
+import 'package:madrasa_soffa/features/attendance/domain/usecases/get_attendance_for_class_and_date.dart';
+import 'package:madrasa_soffa/features/attendance/domain/usecases/save_attendance_records.dart';
+import 'package:madrasa_soffa/features/attendance/presentation/providers/attendance_provider.dart' as new_attendance;
+import 'package:madrasa_soffa/features/students/domain/usecases/get_students_by_class_id.dart';
 import 'package:madrasa_soffa/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:madrasa_soffa/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:madrasa_soffa/features/auth/domain/usecases/login_user.dart';
@@ -78,7 +84,42 @@ class MyApp extends StatelessWidget {
           create: (_) => legacy_teacher.TeacherProvider()..loadTeachers(),
         ),
         ChangeNotifierProvider(
-          create: (_) => AttendanceProvider()..loadAttendance(),
+          create: (_) => legacy_attendance.AttendanceProvider()..loadAttendance(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) {
+            final studentRemote = StudentRemoteDataSourceImpl(
+              firestore: FirebaseFirestore.instance,
+            );
+            final studentRepo = StudentRepositoryImpl(
+              remoteDataSource: studentRemote,
+            );
+            final getStudentsByClassId = GetStudentsByClassId(studentRepo);
+
+            final assignmentRemote = TeachingAssignmentRemoteDataSourceImpl(
+              firestore: FirebaseFirestore.instance,
+            );
+            final assignmentRepo = TeachingAssignmentRepositoryImpl(
+              remoteDataSource: assignmentRemote,
+            );
+            final getAssignmentsByTeacher = GetAssignmentsByTeacher(assignmentRepo);
+
+            final attendanceRemote = AttendanceRemoteDataSourceImpl(
+              firestore: FirebaseFirestore.instance,
+            );
+            final attendanceRepo = AttendanceRepositoryImpl(
+              remoteDataSource: attendanceRemote,
+            );
+            final getAttendanceForClassAndDate = GetAttendanceForClassAndDate(attendanceRepo);
+            final saveAttendanceRecords = SaveAttendanceRecords(attendanceRepo);
+
+            return new_attendance.AttendanceProvider(
+              getAssignmentsByTeacher: getAssignmentsByTeacher,
+              getStudentsByClassId: getStudentsByClassId,
+              getAttendanceForClassAndDate: getAttendanceForClassAndDate,
+              saveAttendanceRecords: saveAttendanceRecords,
+            );
+          },
         ),
         ChangeNotifierProvider(create: (_) => FeeProvider()..loadFees()),
         ChangeNotifierProvider(create: (_) => LessonProvider()..loadLessons()),

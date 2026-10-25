@@ -1,0 +1,139 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ========================================================================
+    // HELPER FUNCTIONS
+    // ========================================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // 1. isAdmin()
+    function isAdmin() {
+      return isAuthenticated() 
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && getUserData().role == 'admin'
+        && getUserData().isActive == true;
+    }
+
+    // 2. isActiveTeacher()
+    function isActiveTeacher() {
+      return isAuthenticated() 
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && getUserData().role == 'teacher'
+        && getUserData().isActive == true
+        && getUserData().teacherId is string
+        && getUserData().teacherId != '';
+    }
+
+    // 3. currentTeacherId()
+    function currentTeacherId() {
+      return getUserData().teacherId;
+    }
+
+    // 9. canTeacherAccessClass(classId) securely
+    function canTeacherAccessClass(classId) {
+      let docPath = /databases/$(database)/documents/teacherClassAccess/$(currentTeacherId() + "_" + classId);
+      return isActiveTeacher() 
+        && exists(docPath)
+        && get(docPath).data.teacherId == currentTeacherId()
+        && get(docPath).data.classId == classId
+        && get(docPath).data.isActive == true;
+    }
+
+    // Attendance data validator
+    function isValidAttendanceData(data) {
+      return data.keys().hasOnly(['studentId', 'classId', 'teacherId', 'dateKey', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasAll(['studentId', 'classId', 'teacherId', 'dateKey', 'status', 'createdAt', 'updatedAt'])
+        && data.studentId is string && data.studentId != ''
+        && data.classId is string && data.classId != ''
+        && data.teacherId is string && data.teacherId != ''
+        && data.dateKey is string && data.dateKey != ''
+        && data.status is string && data.status in ['present', 'absent', 'leave']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Student existence & enrollment check
+    function isStudentEnrolledInClass(studentId, classId) {
+      let studentPath = /databases/$(database)/documents/students/$(studentId);
+      return exists(studentPath) && get(studentPath).data.classId == classId;
+    }
+
+    // ========================================================================
+    // PERMISSIONS
+    // ========================================================================
+    
+    // 7. users/{uid}
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin();
+    }
+    
+    // 6. classes
+    match /classes/{classId} {
+      allow read: if isAdmin() || isActiveTeacher();
+      allow write: if isAdmin();
+    }
+    
+    // 6. subjects
+    match /subjects/{subjectId} {
+      allow read: if isAdmin() || isActiveTeacher();
+      allow write: if isAdmin();
+    }
+    
+    // 4. teachers/{teacherId}
+    match /teachers/{teacherId} {
+      allow read: if isAdmin() || (isActiveTeacher() && currentTeacherId() == teacherId);
+      allow write: if isAdmin();
+    }
+    
+    // 5. teachingAssignments/{assignmentId}
+    match /teachingAssignments/{assignmentId} {
+      allow read: if isAdmin() || (isActiveTeacher() && resource.data.teacherId == currentTeacherId());
+      allow write: if isAdmin();
+    }
+
+    // 8. teacherClassAccess
+    match /teacherClassAccess/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    // 10. students
+    match /students/{studentId} {
+      allow read: if isAdmin() || (isActiveTeacher() && canTeacherAccessClass(resource.data.classId));
+      allow write: if isAdmin();
+    }
+
+    // 11. attendance
+    match /attendance/{attendanceId} {
+      allow read: if isAdmin() || (isActiveTeacher() && canTeacherAccessClass(resource.data.classId));
+      allow delete: if isAdmin();
+
+      allow create: if isAdmin() || (
+        isActiveTeacher() 
+        && canTeacherAccessClass(request.resource.data.classId)
+        && request.resource.data.teacherId == currentTeacherId()
+        && isValidAttendanceData(request.resource.data)
+        && isStudentEnrolledInClass(request.resource.data.studentId, request.resource.data.classId)
+      );
+
+      allow update: if isAdmin() || (
+        isActiveTeacher()
+        && canTeacherAccessClass(resource.data.classId)
+        && canTeacherAccessClass(request.resource.data.classId)
+        && request.resource.data.classId == resource.data.classId
+        && request.resource.data.studentId == resource.data.studentId
+        && request.resource.data.dateKey == resource.data.dateKey
+        && request.resource.data.teacherId == currentTeacherId()
+        && isValidAttendanceData(request.resource.data)
+        && isStudentEnrolledInClass(request.resource.data.studentId, request.resource.data.classId)
+      );
+    }
+  }
+}

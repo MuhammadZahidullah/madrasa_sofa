@@ -177,5 +177,12 @@
   "noAssignmentsAdded": "کوئی تدریسی ذمہ داری شامل نہیں کی گئی۔",
   "assignment": "ذمہ داری",
   "teacherNotLinked": "استاد کا اکاؤنٹ پروفائل سے منسلک نہیں ہے۔ براہ کرم منتظم سے رابطہ کریں۔",
-  "noClassesAssignedToYou": "آپ کو ابھی تک کوئی کلاس تفویض نہیں کی گئی ہے۔"
+  "noClassesAssignedToYou": "آپ کو ابھی تک کوئی کلاس تفویض نہیں کی گئی ہے۔",
+  "present": "حاضر",
+  "absent": "غیر حاضر",
+  "leave": "چھٹی",
+  "saveAttendance": "حاضری محفوظ کریں",
+  "attendanceSavedSuccess": "حاضری کامیابی سے محفوظ ہو گئی۔",
+  "markAtLeastOneStudent": "براہ کرم کم از کم ایک طالب علم کی حاضری لگائیں۔",
+  "attendanceDate": "حاضری کی تاریخ: {date}"
 }

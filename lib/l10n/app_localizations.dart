@@ -1161,6 +1161,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No classes have been assigned to you yet.'**
   String get noClassesAssignedToYou;
+
+  /// No description provided for @present.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get present;
+
+  /// No description provided for @absent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get absent;
+
+  /// No description provided for @leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leave;
+
+  /// No description provided for @saveAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Attendance'**
+  String get saveAttendance;
+
+  /// No description provided for @attendanceSavedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance saved successfully.'**
+  String get attendanceSavedSuccess;
+
+  /// No description provided for @markAtLeastOneStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'Please mark at least one student.'**
+  String get markAtLeastOneStudent;
+
+  /// No description provided for @attendanceDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance Date: {date}'**
+  String attendanceDate(String date);
 }
 
 class _AppLocalizationsDelegate

@@ -560,4 +560,28 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get noClassesAssignedToYou =>
       'آپ کو ابھی تک کوئی کلاس تفویض نہیں کی گئی ہے۔';
+
+  @override
+  String get present => 'حاضر';
+
+  @override
+  String get absent => 'غیر حاضر';
+
+  @override
+  String get leave => 'چھٹی';
+
+  @override
+  String get saveAttendance => 'حاضری محفوظ کریں';
+
+  @override
+  String get attendanceSavedSuccess => 'حاضری کامیابی سے محفوظ ہو گئی۔';
+
+  @override
+  String get markAtLeastOneStudent =>
+      'براہ کرم کم از کم ایک طالب علم کی حاضری لگائیں۔';
+
+  @override
+  String attendanceDate(String date) {
+    return 'حاضری کی تاریخ: $date';
+  }
 }

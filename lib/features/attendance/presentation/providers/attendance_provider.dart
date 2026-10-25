@@ -59,6 +59,8 @@ class AttendanceProvider extends ChangeNotifier {
   }
 
   Future<void> initForTeacher(String teacherId) async {
+    debugPrint('=== DEBUG LOG: ATTENDANCE PROVIDER ===');
+    debugPrint('ATTENDANCE PROVIDER: teacherId passed to initForTeacher: $teacherId');
     if (teacherId.isEmpty) {
       _error = 'Teacher ID cannot be empty';
       notifyListeners();
@@ -71,12 +73,18 @@ class AttendanceProvider extends ChangeNotifier {
 
     try {
       final assignments = await _getAssignmentsByTeacher.execute(teacherId);
+      debugPrint('ATTENDANCE PROVIDER: all assignments returned: ${assignments.length}');
+      for (var a in assignments) {
+        debugPrint('ATTENDANCE PROVIDER: assignment: id=${a.id} classId=${a.classId} isActive=${a.isActive}');
+      }
+      
       // Deduplicate active assignments by classId
       _authorizedClassIds = assignments
           .where((a) => a.isActive)
           .map((a) => a.classId)
           .toSet()
           .toList();
+      debugPrint('ATTENDANCE PROVIDER: final authorizedClassIds: $_authorizedClassIds');
     } catch (e) {
       _error = e.toString();
     } finally {
@@ -86,10 +94,13 @@ class AttendanceProvider extends ChangeNotifier {
   }
 
   Future<void> selectClass(String classId, [String? dateKey]) async {
+    debugPrint('=== DEBUG LOG: CLASS 1 ATTENDANCE ===');
+    debugPrint('CLASS 1 ATTENDANCE: selected classId: $classId');
     _selectedClassId = classId;
     if (dateKey != null) {
       _currentDateKey = dateKey;
     }
+    debugPrint('CLASS 1 ATTENDANCE: dateKey: $_currentDateKey');
 
     _isLoading = true;
     _hasLoaded = false;
@@ -98,11 +109,18 @@ class AttendanceProvider extends ChangeNotifier {
 
     try {
       // Load all students for the specific class and filter by active status
+      debugPrint('CLASS 1 ATTENDANCE: GetStudentsByClassId classId: $classId');
       final classStudents = await _getStudentsByClassId.execute(classId);
       _students = classStudents.where((s) => s.isActive).toList();
+      debugPrint('CLASS 1 ATTENDANCE: number of students returned: ${classStudents.length}, active: ${_students.length}');
+      for (var s in classStudents) {
+        debugPrint('CLASS 1 ATTENDANCE: student id=${s.id} classId=${s.classId} isActive=${s.isActive}');
+      }
 
       // Load existing attendance for class and date
+      debugPrint('CLASS 1 ATTENDANCE: Calling GetAttendanceForClassAndDate');
       final attendanceRecords = await _getAttendanceForClassAndDate.execute(classId, _currentDateKey);
+      debugPrint('CLASS 1 ATTENDANCE: result from GetAttendanceForClassAndDate: ${attendanceRecords.length} records');
       
       _existingRecords = {
         for (var record in attendanceRecords) record.studentId: record
@@ -119,7 +137,9 @@ class AttendanceProvider extends ChangeNotifier {
       }
 
       _hasLoaded = true;
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('CLASS 1 ATTENDANCE: ERROR: $e');
+      debugPrintStack(stackTrace: stackTrace);
       _error = e.toString();
     } finally {
       _isLoading = false;
