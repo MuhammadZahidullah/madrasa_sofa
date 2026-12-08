@@ -4,7 +4,12 @@
   "description": "Isolated Firestore security rules test (no production connection)",
   "type": "commonjs",
   "scripts": {
-    "test": "node firestore_rules_test.js"
+    "test": "node firestore_rules_test.js",
+    "test:profile": "node user_profile_security_test.js",
+    "test:release-sec": "node release_blockers_security_test.js",
+    "test:fee-categories": "node fee_category_security_test.js",
+    "test:fee-structures": "node fee_structure_security_test.js",
+    "test:fee-overrides": "node student_fee_override_security_test.js"
   },
   "dependencies": {
     "@firebase/rules-unit-testing": "^3.0.4",

@@ -9,6 +9,7 @@ class TeachingAssignmentModel extends TeachingAssignment {
     required super.subjectId,
     super.isActive = true,
     required super.createdAt,
+    super.institutionId,
   });
 
   factory TeachingAssignmentModel.fromFirestore(DocumentSnapshot doc) {
@@ -20,6 +21,7 @@ class TeachingAssignmentModel extends TeachingAssignment {
       subjectId: data['subjectId'] ?? '',
       isActive: data['isActive'] ?? true,
       createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      institutionId: data['institutionId'] as String?,
     );
   }
 
@@ -30,6 +32,7 @@ class TeachingAssignmentModel extends TeachingAssignment {
       'subjectId': subjectId,
       'isActive': isActive,
       'createdAt': Timestamp.fromDate(createdAt),
+      if (institutionId != null) 'institutionId': institutionId,
     };
   }
 
@@ -41,6 +44,7 @@ class TeachingAssignmentModel extends TeachingAssignment {
       subjectId: entity.subjectId,
       isActive: entity.isActive,
       createdAt: entity.createdAt,
+      institutionId: entity.institutionId,
     );
   }
 }

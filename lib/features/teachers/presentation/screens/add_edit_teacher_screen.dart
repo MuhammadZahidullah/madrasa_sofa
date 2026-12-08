@@ -36,17 +36,23 @@ class _AddEditTeacherScreenState extends State<AddEditTeacherScreen> {
   late final TextEditingController _phoneController;
   late final TextEditingController _addressController;
   late final TextEditingController _qualificationController;
+  late final TextEditingController _emailController;
+  late final TextEditingController _passwordController;
+  bool _isPasswordVisible = false;
   late bool _isActive;
+  late final String _teacherId;
 
   List<_AssignmentRowData> _assignments = [];
 
   bool get _isEditing => widget.teacher != null;
   bool _isLoadingAssignments = false;
+  bool _isSaving = false;
 
   @override
   void initState() {
     super.initState();
     final t = widget.teacher;
+    _teacherId = t?.id ?? FirebaseFirestore.instance.collection('teachers').doc().id;
     _nameController = TextEditingController(text: t?.name ?? '');
     _fatherNameController = TextEditingController(text: t?.fatherName ?? '');
     _phoneController = TextEditingController(text: t?.phone ?? '');
@@ -54,9 +60,16 @@ class _AddEditTeacherScreenState extends State<AddEditTeacherScreen> {
     _qualificationController = TextEditingController(
       text: t?.qualification ?? '',
     );
+    _emailController = TextEditingController(text: t?.email ?? '');
+    _passwordController = TextEditingController();
     _isActive = t?.isActive ?? true;
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final teacherProvider = Provider.of<TeacherProvider>(context, listen: false);
+      if (teacherProvider.teachers.isEmpty && teacherProvider.error == null) {
+        teacherProvider.fetchTeachers();
+      }
+
       final classProvider = Provider.of<MadrasaClassProvider>(context, listen: false);
       if (classProvider.classes.isEmpty && classProvider.error == null) {
         classProvider.fetchClasses();
@@ -90,6 +103,8 @@ class _AddEditTeacherScreenState extends State<AddEditTeacherScreen> {
     _phoneController.dispose();
     _addressController.dispose();
     _qualificationController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
@@ -137,17 +152,74 @@ class _AddEditTeacherScreenState extends State<AddEditTeacherScreen> {
     return false;
   }
 
+  Future<bool?> _showDuplicateWarningDialog(
+    BuildContext context, {
+    required String existingName,
+    required String existingFatherName,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    return showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: [
+            const Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 28),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                l10n.duplicateTeacherWarningTitle,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          l10n.duplicateTeacherWarningMessage(existingName, existingFatherName),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppTheme.primaryColor,
+              foregroundColor: Colors.white,
+            ),
+            child: Text(l10n.createAnyway),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_isSaving) return;
+    setState(() {
+      _isSaving = true;
+    });
+
+    if (!_formKey.currentState!.validate()) {
+      setState(() {
+        _isSaving = false;
+      });
+      return;
+    }
     
     final l10n = AppLocalizations.of(context)!;
     
     // Validate assignments are fully selected
     for (var row in _assignments) {
       if (row.classId == null || row.subjectId == null) {
+        setState(() {
+          _isSaving = false;
+        });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(l10n.fieldRequired), // Or a specific error
+            content: Text(l10n.fieldRequired),
             backgroundColor: Colors.redAccent,
           ),
         );
@@ -156,6 +228,9 @@ class _AddEditTeacherScreenState extends State<AddEditTeacherScreen> {
     }
 
     if (_hasDuplicateAssignments()) {
+      setState(() {
+        _isSaving = false;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.duplicateAssignmentError),
@@ -165,74 +240,151 @@ class _AddEditTeacherScreenState extends State<AddEditTeacherScreen> {
       return;
     }
 
-    final provider = Provider.of<TeacherProvider>(context, listen: false);
-    final assignmentProvider = Provider.of<TeachingAssignmentProvider>(context, listen: false);
+    try {
+      final provider = Provider.of<TeacherProvider>(context, listen: false);
+      final assignmentProvider = Provider.of<TeachingAssignmentProvider>(context, listen: false);
 
-    final String teacherId = widget.teacher?.id ?? FirebaseFirestore.instance.collection('teachers').doc().id;
+      final enteredName = _nameController.text.trim();
+      final enteredFatherName = _fatherNameController.text.trim();
 
-    final teacher = Teacher(
-      id: teacherId,
-      name: _nameController.text.trim(),
-      fatherName: _fatherNameController.text.trim(),
-      phone: _phoneController.text.trim().isEmpty ? null : _phoneController.text.trim(),
-      address: _addressController.text.trim().isEmpty ? null : _addressController.text.trim(),
-      qualification: _qualificationController.text.trim().isEmpty ? null : _qualificationController.text.trim(),
-      // Keep assignedClassIds for backward compatibility, but don't add new ones.
-      assignedClassIds: widget.teacher?.assignedClassIds ?? [],
-      isActive: _isActive,
-      createdAt: widget.teacher?.createdAt ?? DateTime.now(),
-    );
+      // Check for duplicate teacher only when creating a new teacher
+      if (!_isEditing) {
+        if (provider.teachers.isEmpty) {
+          await provider.fetchTeachers();
+        }
 
-    final bool success;
-    if (_isEditing) {
-      success = await provider.updateTeacher(teacher);
-    } else {
-      success = await provider.addTeacher(teacher);
-    }
-
-    if (!success) {
-      if (!mounted) return;
-      if (provider.error != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(provider.error!),
-            backgroundColor: Colors.redAccent,
-          ),
+        final duplicateTeacher = provider.findDuplicateTeacher(
+          name: enteredName,
+          fatherName: enteredFatherName,
         );
+
+        if (duplicateTeacher != null) {
+          if (!mounted) return;
+          final bool? proceed = await _showDuplicateWarningDialog(
+            context,
+            existingName: duplicateTeacher.name,
+            existingFatherName: duplicateTeacher.fatherName,
+          );
+
+          if (proceed != true) {
+            return;
+          }
+        }
       }
-      return;
-    }
 
-    // Save assignments
-    final newAssignments = _assignments.map((row) {
-      return TeachingAssignment(
-        id: '', // Will be generated by Firestore batch insert
-        teacherId: teacherId,
-        classId: row.classId!,
-        subjectId: row.subjectId!,
-        createdAt: DateTime.now(),
+      final String teacherId = _teacherId;
+
+      final teacher = Teacher(
+        id: teacherId,
+        name: enteredName,
+        fatherName: enteredFatherName,
+        phone: _phoneController.text.trim().isEmpty ? null : _phoneController.text.trim(),
+        address: _addressController.text.trim().isEmpty ? null : _addressController.text.trim(),
+        qualification: _qualificationController.text.trim().isEmpty ? null : _qualificationController.text.trim(),
+        // Keep assignedClassIds for backward compatibility, but don't add new ones.
+        assignedClassIds: widget.teacher?.assignedClassIds ?? [],
+        isActive: _isActive,
+        createdAt: widget.teacher?.createdAt ?? DateTime.now(),
+        authUid: widget.teacher?.authUid,
+        email: _isEditing ? widget.teacher?.email : _emailController.text.trim(),
       );
-    }).toList();
 
-    final assignmentSuccess = await assignmentProvider.saveAssignmentsForTeacher(teacherId, newAssignments);
+      final newAssignments = _assignments.map((row) {
+        return TeachingAssignment(
+          id: '', // Will be generated by Firestore batch insert
+          teacherId: teacherId,
+          classId: row.classId!,
+          subjectId: row.subjectId!,
+          createdAt: DateTime.now(),
+        );
+      }).toList();
 
-    if (!mounted) return;
+      if (_isEditing) {
+        final success = await provider.updateTeacher(teacher);
+        if (!success) {
+          if (!mounted) return;
+          if (provider.error != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(provider.error!),
+                backgroundColor: Colors.redAccent,
+              ),
+            );
+          }
+          return;
+        }
 
-    if (assignmentSuccess) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_isEditing ? l10n.teacherUpdatedSuccess : l10n.teacherAddedSuccess),
-          backgroundColor: AppTheme.primaryColor,
-        ),
-      );
-      Navigator.pop(context);
-    } else if (assignmentProvider.error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(assignmentProvider.error!),
-          backgroundColor: Colors.redAccent,
-        ),
-      );
+        final assignmentSuccess = await assignmentProvider.saveAssignmentsForTeacher(teacherId, newAssignments);
+
+        if (!mounted) return;
+
+        if (assignmentSuccess) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(l10n.teacherUpdatedSuccess),
+              backgroundColor: AppTheme.primaryColor,
+            ),
+          );
+          Navigator.pop(context);
+        } else if (assignmentProvider.error != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(assignmentProvider.error!),
+              backgroundColor: Colors.redAccent,
+            ),
+          );
+        }
+      } else {
+        final email = _emailController.text.trim();
+        final password = _passwordController.text;
+
+        final success = await provider.createTeacherWithAccount(
+          teacher: teacher,
+          email: email,
+          password: password,
+          assignments: newAssignments,
+        );
+
+        if (!mounted) return;
+
+        if (success) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(l10n.teacherAccountCreatedSuccess),
+              backgroundColor: AppTheme.primaryColor,
+            ),
+          );
+          Navigator.pop(context);
+        } else {
+          String errorMessage = l10n.teacherAccountCreationFailed;
+          if (provider.error == 'email-already-in-use') {
+            errorMessage = l10n.emailAlreadyInUse;
+          } else if (provider.error == 'weak-password') {
+            errorMessage = l10n.weakPassword;
+          } else if (provider.error == 'invalid-email') {
+            errorMessage = l10n.invalidEmail;
+          } else if (provider.error == 'permission-denied') {
+            errorMessage = l10n.permissionDenied;
+          } else if (provider.error == 'teacher-creation-uncertain') {
+            errorMessage = l10n.teacherCreationUncertain;
+          } else if (provider.error != null && provider.error!.isNotEmpty) {
+            errorMessage = provider.error!;
+          }
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(errorMessage),
+              backgroundColor: Colors.redAccent,
+            ),
+          );
+        }
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
+      }
     }
   }
 
@@ -346,6 +498,112 @@ class _AddEditTeacherScreenState extends State<AddEditTeacherScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
+                if (!_isEditing) ...[
+                  _buildCard(
+                    context,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.lock_outline, color: AppTheme.primaryColor, size: 22),
+                          const SizedBox(width: 8),
+                          Text(
+                            l10n.accountDetails,
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.accountDetailsSubtitle,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: isDark ? Colors.grey[400] : Colors.grey[600],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Divider(height: 1, thickness: 0.8, color: Theme.of(context).dividerColor.withValues(alpha: 0.08)),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        autocorrect: false,
+                        decoration: InputDecoration(
+                          labelText: l10n.email,
+                          hintText: l10n.enterEmail,
+                          prefixIcon: const Icon(Icons.email_outlined),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return l10n.emailRequired;
+                          }
+                          final emailRegex = RegExp(r'^[\w\.\-]+@([\w\-]+\.)+[\w\-]{2,4}$');
+                          if (!emailRegex.hasMatch(value.trim())) {
+                            return l10n.invalidEmail;
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _passwordController,
+                        obscureText: !_isPasswordVisible,
+                        decoration: InputDecoration(
+                          labelText: l10n.password,
+                          hintText: l10n.enterPassword,
+                          prefixIcon: const Icon(Icons.lock_outline),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                            ),
+                            tooltip: _isPasswordVisible ? l10n.hidePassword : l10n.showPassword,
+                            onPressed: () {
+                              setState(() {
+                                _isPasswordVisible = !_isPasswordVisible;
+                              });
+                            },
+                          ),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return l10n.passwordRequired;
+                          }
+                          if (value.length < 6) {
+                            return l10n.passwordTooShort;
+                          }
+                          return null;
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                ] else if (widget.teacher?.email != null) ...[
+                  _buildCard(
+                    context,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.lock_outline, color: AppTheme.primaryColor, size: 22),
+                          const SizedBox(width: 8),
+                          Text(
+                            l10n.accountDetails,
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.email_outlined),
+                        title: Text(l10n.email),
+                        subtitle: Text(
+                          widget.teacher!.email!,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 _buildCard(
                   context,
                   children: [
@@ -382,7 +640,7 @@ class _AddEditTeacherScreenState extends State<AddEditTeacherScreen> {
                 ),
                 const SizedBox(height: 24),
                 ElevatedButton(
-                  onPressed: provider.isLoading ? null : _submit,
+                  onPressed: (_isSaving || provider.isLoading) ? null : _submit,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.secondaryAccent,
                     foregroundColor: Colors.white,
@@ -392,7 +650,7 @@ class _AddEditTeacherScreenState extends State<AddEditTeacherScreen> {
                     ),
                     elevation: 0,
                   ),
-                  child: provider.isLoading
+                  child: (_isSaving || provider.isLoading)
                       ? const SizedBox(
                           height: 22,
                           width: 22,

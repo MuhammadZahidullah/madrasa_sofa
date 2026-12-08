@@ -2,9 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:madrasa_soffa/l10n/app_localizations.dart';
 import 'package:madrasa_soffa/features/auth/presentation/providers/auth_provider.dart';
+import 'package:madrasa_soffa/features/auth/presentation/widgets/logout_confirmation_dialog.dart';
 import 'package:madrasa_soffa/core/localization/locale_provider.dart';
 import 'package:madrasa_soffa/features/dashboard/presentation/screens/teacher_my_classes_screen.dart';
 import 'package:madrasa_soffa/features/attendance/presentation/screens/teacher_attendance_classes_screen.dart';
+import 'package:madrasa_soffa/features/attendance/presentation/screens/admin_attendance_screen.dart';
+import 'package:madrasa_soffa/features/results/presentation/screens/teacher/teacher_marks_classes_screen.dart';
+import 'package:madrasa_soffa/features/books/presentation/screens/teacher_lesson_progress_screen.dart';
+import 'package:madrasa_soffa/features/auth/presentation/screens/profile_screen.dart';
+import 'package:madrasa_soffa/features/calendar/presentation/screens/calendar_screen.dart';
 
 class TeacherDashboard extends StatelessWidget {
   const TeacherDashboard({super.key});
@@ -19,10 +25,22 @@ class TeacherDashboard extends StatelessWidget {
       appBar: AppBar(
         title: Text(l10n.teacher),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.person_outline),
+            tooltip: l10n.profileNav,
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const ProfileScreen(),
+                ),
+              );
+            },
+          ),
           _buildLanguageSelector(context),
           IconButton(
             icon: const Icon(Icons.logout),
-            onPressed: () => authProvider.logout(),
+            tooltip: l10n.logout,
+            onPressed: () => showLogoutConfirmationDialog(context),
           ),
         ],
       ),
@@ -36,13 +54,6 @@ class TeacherDashboard extends StatelessWidget {
                 '${l10n.welcome}, ${user?.name ?? ""}',
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
-              Builder(
-                builder: (context) {
-                  debugPrint('=== DEBUG LOG: AUTH ===');
-                  debugPrint('AppUser.teacherId: ${user?.teacherId}');
-                  return const SizedBox.shrink();
-                },
-              ),
               const SizedBox(height: 24),
               GridView.count(
                 crossAxisCount: 2,
@@ -51,7 +62,18 @@ class TeacherDashboard extends StatelessWidget {
                 mainAxisSpacing: 16,
                 crossAxisSpacing: 16,
                 children: [
-                  _buildDashboardCard(context, l10n.myStudents, Icons.people),
+                  _buildDashboardCard(
+                    context,
+                    l10n.myStudents,
+                    Icons.people,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const TeacherMyClassesScreen(),
+                        ),
+                      );
+                    },
+                  ),
                   _buildDashboardCard(
                     context, 
                     l10n.myClasses, 
@@ -78,14 +100,51 @@ class TeacherDashboard extends StatelessWidget {
                   ),
                   _buildDashboardCard(
                     context,
-                    l10n.enterMarks,
-                    Icons.edit_document,
+                    l10n.attendanceReports,
+                    Icons.assessment_outlined,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const AdminAttendanceScreen(),
+                        ),
+                      );
+                    },
                   ),
-                  _buildDashboardCard(context, l10n.bookProgress, Icons.book),
                   _buildDashboardCard(
                     context,
-                    l10n.studentHistory,
-                    Icons.history,
+                    l10n.enterMarks,
+                    Icons.edit_document,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const TeacherMarksClassesScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _buildDashboardCard(
+                    context,
+                    l10n.bookProgress,
+                    Icons.book,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const TeacherLessonProgressScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _buildDashboardCard(
+                    context,
+                    l10n.academicCalendar,
+                    Icons.calendar_month,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const CalendarScreen(isAdmin: false),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),

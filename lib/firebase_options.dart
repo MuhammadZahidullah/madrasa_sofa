@@ -51,7 +51,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBE6iKZHXtJsRSgW5QqEqXr936Z-e4eSiI',
-    appId: '1:739634769637:android:bd92f9d1f97eab144dee0c',
+    appId: '1:739634769637:android:76bfccf0c3ee29fc4dee0c',
     messagingSenderId: '739634769637',
     projectId: 'madrasa-sofa-app-pk',
     storageBucket: 'madrasa-sofa-app-pk.firebasestorage.app',

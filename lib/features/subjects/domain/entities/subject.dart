@@ -5,6 +5,7 @@ class Subject {
   final String nameAr;
   final bool isActive;
   final DateTime createdAt;
+  final String? institutionId;
 
   const Subject({
     required this.id,
@@ -13,6 +14,7 @@ class Subject {
     required this.nameAr,
     this.isActive = true,
     required this.createdAt,
+    this.institutionId,
   });
 
   Subject copyWith({
@@ -22,6 +24,7 @@ class Subject {
     String? nameAr,
     bool? isActive,
     DateTime? createdAt,
+    String? institutionId,
   }) {
     return Subject(
       id: id ?? this.id,
@@ -30,6 +33,7 @@ class Subject {
       nameAr: nameAr ?? this.nameAr,
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
+      institutionId: institutionId ?? this.institutionId,
     );
   }
 }

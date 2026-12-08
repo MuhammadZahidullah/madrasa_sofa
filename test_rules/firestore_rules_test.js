@@ -13,7 +13,7 @@ const fs = require("fs");
 const path = require("path");
 
 const DEMO_PROJECT_ID = "demo-madrasa-sofa";
-//const RULES_PATH = path.resolve(__dirname, "..", "firestore.rules");
+
 const RULES_PATH = path.resolve(__dirname, "firestore.rules");
 
 // Synthetic test identities

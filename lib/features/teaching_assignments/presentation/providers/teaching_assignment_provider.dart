@@ -2,16 +2,20 @@ import 'package:flutter/material.dart';
 import '../../domain/entities/teaching_assignment.dart';
 import '../../domain/usecases/get_assignments_by_teacher.dart';
 import '../../domain/usecases/save_teacher_assignments.dart';
+import '../../domain/usecases/backfill_teacher_class_access.dart';
 
 class TeachingAssignmentProvider extends ChangeNotifier {
   final GetAssignmentsByTeacher _getAssignmentsByTeacher;
   final SaveTeacherAssignments _saveTeacherAssignments;
+  final BackfillTeacherClassAccess? _backfillTeacherClassAccess;
 
   TeachingAssignmentProvider({
     required GetAssignmentsByTeacher getAssignmentsByTeacher,
     required SaveTeacherAssignments saveTeacherAssignments,
+    BackfillTeacherClassAccess? backfillTeacherClassAccess,
   })  : _getAssignmentsByTeacher = getAssignmentsByTeacher,
-        _saveTeacherAssignments = saveTeacherAssignments;
+        _saveTeacherAssignments = saveTeacherAssignments,
+        _backfillTeacherClassAccess = backfillTeacherClassAccess;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -55,6 +59,24 @@ class TeachingAssignmentProvider extends ChangeNotifier {
     } catch (e) {
       _error = e.toString();
       return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<BackfillResult?> backfillAccess({String? specificTeacherId}) async {
+    if (_backfillTeacherClassAccess == null) return null;
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final result = await _backfillTeacherClassAccess.execute(specificTeacherId: specificTeacherId);
+      return result;
+    } catch (e) {
+      _error = e.toString();
+      return null;
     } finally {
       _isLoading = false;
       notifyListeners();

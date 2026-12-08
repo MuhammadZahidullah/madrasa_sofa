@@ -8,6 +8,9 @@ class Teacher {
   final List<String> assignedClassIds;
   final bool isActive;
   final DateTime createdAt;
+  final String? authUid;
+  final String? email;
+  final String? institutionId;
 
   Teacher({
     required this.id,
@@ -19,5 +22,38 @@ class Teacher {
     required this.assignedClassIds,
     this.isActive = true,
     required this.createdAt,
+    this.authUid,
+    this.email,
+    this.institutionId,
   });
+
+  Teacher copyWith({
+    String? id,
+    String? name,
+    String? fatherName,
+    String? phone,
+    String? address,
+    String? qualification,
+    List<String>? assignedClassIds,
+    bool? isActive,
+    DateTime? createdAt,
+    String? authUid,
+    String? email,
+    String? institutionId,
+  }) {
+    return Teacher(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      fatherName: fatherName ?? this.fatherName,
+      phone: phone ?? this.phone,
+      address: address ?? this.address,
+      qualification: qualification ?? this.qualification,
+      assignedClassIds: assignedClassIds ?? this.assignedClassIds,
+      isActive: isActive ?? this.isActive,
+      createdAt: createdAt ?? this.createdAt,
+      authUid: authUid ?? this.authUid,
+      email: email ?? this.email,
+      institutionId: institutionId ?? this.institutionId,
+    );
+  }
 }

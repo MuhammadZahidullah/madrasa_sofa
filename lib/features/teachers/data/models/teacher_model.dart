@@ -12,6 +12,9 @@ class TeacherModel extends Teacher {
     required super.assignedClassIds,
     super.isActive = true,
     required super.createdAt,
+    super.authUid,
+    super.email,
+    super.institutionId,
   });
 
   factory TeacherModel.fromEntity(Teacher teacher) {
@@ -25,6 +28,9 @@ class TeacherModel extends Teacher {
       assignedClassIds: List<String>.from(teacher.assignedClassIds),
       isActive: teacher.isActive,
       createdAt: teacher.createdAt,
+      authUid: teacher.authUid,
+      email: teacher.email,
+      institutionId: teacher.institutionId,
     );
   }
 
@@ -45,6 +51,9 @@ class TeacherModel extends Teacher {
       createdAt: data['createdAt'] != null
           ? (data['createdAt'] as Timestamp).toDate()
           : DateTime.now(),
+      authUid: data['authUid'] as String?,
+      email: data['email'] as String?,
+      institutionId: data['institutionId'] as String?,
     );
   }
 
@@ -58,6 +67,9 @@ class TeacherModel extends Teacher {
       'assignedClassIds': assignedClassIds,
       'isActive': isActive,
       'createdAt': Timestamp.fromDate(createdAt),
+      if (authUid != null) 'authUid': authUid,
+      if (email != null) 'email': email,
+      if (institutionId != null) 'institutionId': institutionId,
     };
   }
 }

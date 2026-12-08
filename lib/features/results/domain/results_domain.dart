@@ -1,0 +1,13 @@
+export 'entities/exam.dart';
+export 'entities/mark.dart';
+export 'repositories/exam_repository.dart';
+export 'repositories/marks_repository.dart';
+export 'services/marks_calculator.dart';
+export 'usecases/add_exam.dart';
+export 'usecases/delete_exam.dart';
+export 'usecases/get_exams.dart';
+export 'usecases/get_marks_for_class_and_exam.dart';
+export 'usecases/get_marks_for_class_subject_exam.dart';
+export 'usecases/get_marks_for_student.dart';
+export 'usecases/save_marks.dart';
+export 'usecases/update_exam.dart';

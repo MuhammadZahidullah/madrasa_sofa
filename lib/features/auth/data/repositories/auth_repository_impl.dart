@@ -22,4 +22,9 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<AppUser?> getUserProfile(String uid) {
     return remoteDataSource.getUserProfile(uid);
   }
+
+  @override
+  Future<void> changePassword(String currentPassword, String newPassword) {
+    return remoteDataSource.changePassword(currentPassword, newPassword);
+  }
 }

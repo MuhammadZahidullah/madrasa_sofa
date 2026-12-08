@@ -13,6 +13,7 @@ class Attendance {
   final AttendanceStatus status;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final String? institutionId;
 
   Attendance({
     required this.id,
@@ -23,6 +24,7 @@ class Attendance {
     required this.status,
     required this.createdAt,
     required this.updatedAt,
+    this.institutionId,
   });
 
   Attendance copyWith({
@@ -34,6 +36,7 @@ class Attendance {
     AttendanceStatus? status,
     DateTime? createdAt,
     DateTime? updatedAt,
+    String? institutionId,
   }) {
     return Attendance(
       id: id ?? this.id,
@@ -44,6 +47,7 @@ class Attendance {
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      institutionId: institutionId ?? this.institutionId,
     );
   }
 

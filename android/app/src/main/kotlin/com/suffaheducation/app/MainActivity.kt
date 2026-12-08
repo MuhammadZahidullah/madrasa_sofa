@@ -1,4 +1,4 @@
-package com.example.madrasa_soffa
+package com.suffaheducation.app
 
 import io.flutter.embedding.android.FlutterActivity
 

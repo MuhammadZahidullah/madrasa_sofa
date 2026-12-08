@@ -9,6 +9,7 @@ class SubjectModel extends Subject {
     required super.nameAr,
     super.isActive = true,
     required super.createdAt,
+    super.institutionId,
   });
 
   factory SubjectModel.fromEntity(Subject subject) {
@@ -19,6 +20,7 @@ class SubjectModel extends Subject {
       nameAr: subject.nameAr,
       isActive: subject.isActive,
       createdAt: subject.createdAt,
+      institutionId: subject.institutionId,
     );
   }
 
@@ -33,6 +35,7 @@ class SubjectModel extends Subject {
       createdAt: data['createdAt'] != null
           ? (data['createdAt'] as Timestamp).toDate()
           : DateTime.now(),
+      institutionId: data['institutionId'] as String?,
     );
   }
 
@@ -43,6 +46,7 @@ class SubjectModel extends Subject {
       'nameAr': nameAr,
       'isActive': isActive,
       'createdAt': Timestamp.fromDate(createdAt),
+      if (institutionId != null) 'institutionId': institutionId,
     };
   }
 }

@@ -176,6 +176,13 @@ class _ClassesScreenState extends State<ClassesScreen> {
     final sortOrderController = TextEditingController(
       text: madrasaClass != null ? madrasaClass.sortOrder.toString() : '',
     );
+    final monthlyFeeController = TextEditingController(
+      text: madrasaClass?.monthlyFee != null
+          ? (madrasaClass!.monthlyFee! % 1 == 0
+              ? madrasaClass.monthlyFee!.toInt().toString()
+              : madrasaClass.monthlyFee!.toString())
+          : '',
+    );
     bool isActive = madrasaClass?.isActive ?? true;
 
     await showDialog<void>(
@@ -261,6 +268,26 @@ class _ClassesScreenState extends State<ClassesScreen> {
                           },
                         ),
                         const SizedBox(height: 12),
+                        TextFormField(
+                          controller: monthlyFeeController,
+                          keyboardType:
+                              const TextInputType.numberWithOptions(decimal: true),
+                          decoration: InputDecoration(
+                            labelText: l10n.monthlyFee,
+                            hintText: l10n.enterMonthlyFee,
+                            prefixIcon: const Icon(Icons.payments_outlined),
+                          ),
+                          validator: (val) {
+                            if (val != null && val.trim().isNotEmpty) {
+                              final parsed = double.tryParse(val.trim());
+                              if (parsed == null || parsed < 0) {
+                                return l10n.invalidFeeAmount;
+                              }
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 12),
                         SwitchListTile(
                           title: Text(l10n.active),
                           value: isActive,
@@ -295,6 +322,10 @@ class _ClassesScreenState extends State<ClassesScreen> {
                       final nameUr = nameUrController.text.trim();
                       final nameAr = nameArController.text.trim();
                       final sortOrder = int.parse(sortOrderController.text.trim());
+                      final monthlyFeeText = monthlyFeeController.text.trim();
+                      final double? monthlyFee = monthlyFeeText.isNotEmpty
+                          ? double.tryParse(monthlyFeeText)
+                          : null;
 
                       final provider = Provider.of<MadrasaClassProvider>(
                         context,
@@ -312,6 +343,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
                           nameAr: nameAr,
                           sortOrder: sortOrder,
                           isActive: isActive,
+                          monthlyFee: monthlyFee,
                           createdAt: madrasaClass.createdAt,
                         );
                         success = await provider.updateClass(updated);
@@ -340,6 +372,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
                           nameAr: nameAr,
                           sortOrder: sortOrder,
                           isActive: isActive,
+                          monthlyFee: monthlyFee,
                           createdAt: DateTime.now(),
                         );
                         success = await provider.addClass(newClass);

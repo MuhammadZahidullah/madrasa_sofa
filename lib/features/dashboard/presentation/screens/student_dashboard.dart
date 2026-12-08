@@ -2,7 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:madrasa_soffa/l10n/app_localizations.dart';
 import 'package:madrasa_soffa/features/auth/presentation/providers/auth_provider.dart';
+import 'package:madrasa_soffa/features/auth/presentation/widgets/logout_confirmation_dialog.dart';
 import 'package:madrasa_soffa/core/localization/locale_provider.dart';
+import 'package:madrasa_soffa/features/results/presentation/screens/student/student_results_screen.dart';
+import 'package:madrasa_soffa/features/books/presentation/screens/student_book_progress_screen.dart';
+import 'package:madrasa_soffa/features/attendance/presentation/screens/student_attendance_screen.dart';
+import 'package:madrasa_soffa/features/fees/presentation/screens/student_fee_history_screen.dart';
+import 'package:madrasa_soffa/features/auth/presentation/screens/profile_screen.dart';
 
 class StudentDashboard extends StatelessWidget {
   const StudentDashboard({super.key});
@@ -17,10 +23,22 @@ class StudentDashboard extends StatelessWidget {
       appBar: AppBar(
         title: Text(l10n.student),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.person_outline),
+            tooltip: l10n.profileNav,
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const ProfileScreen(),
+                ),
+              );
+            },
+          ),
           _buildLanguageSelector(context),
           IconButton(
             icon: const Icon(Icons.logout),
-            onPressed: () => authProvider.logout(),
+            tooltip: l10n.logout,
+            onPressed: () => showLogoutConfirmationDialog(context),
           ),
         ],
       ),
@@ -46,14 +64,50 @@ class StudentDashboard extends StatelessWidget {
                     context,
                     l10n.myAttendance,
                     Icons.calendar_today,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const StudentAttendanceScreen(),
+                        ),
+                      );
+                    },
                   ),
-                  _buildDashboardCard(context, l10n.myResults, Icons.grade),
+                  _buildDashboardCard(
+                    context,
+                    l10n.myResults,
+                    Icons.grade,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const StudentResultsScreen(),
+                        ),
+                      );
+                    },
+                  ),
                   _buildDashboardCard(
                     context,
                     l10n.myProgress,
                     Icons.trending_up,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const StudentBookProgressScreen(),
+                        ),
+                      );
+                    },
                   ),
-                  _buildDashboardCard(context, l10n.myHistory, Icons.history),
+                  _buildDashboardCard(
+                    context,
+                    l10n.myFeeHistory,
+                    Icons.history,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const StudentFeeHistoryScreen(),
+                        ),
+                      );
+                    },
+                  ),
                 ],
               ),
             ],
@@ -87,17 +141,19 @@ class StudentDashboard extends StatelessWidget {
   Widget _buildDashboardCard(
     BuildContext context,
     String title,
-    IconData icon,
-  ) {
+    IconData icon, {
+    VoidCallback? onTap,
+  }) {
     final l10n = AppLocalizations.of(context)!;
     return Card(
       elevation: 2,
       child: InkWell(
-        onTap: () {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(l10n.comingSoon)));
-        },
+        onTap: onTap ??
+            () {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(l10n.comingSoon)));
+            },
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

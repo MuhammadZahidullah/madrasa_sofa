@@ -1,25 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../domain/entities/teacher.dart';
 import '../../domain/usecases/get_teachers.dart';
 import '../../domain/usecases/add_teacher.dart';
 import '../../domain/usecases/update_teacher.dart';
 import '../../domain/usecases/delete_teacher.dart';
+import '../../domain/usecases/create_teacher_with_account.dart';
+import 'package:madrasa_soffa/features/teaching_assignments/domain/entities/teaching_assignment.dart';
 
 class TeacherProvider extends ChangeNotifier {
   final GetTeachers _getTeachers;
   final AddTeacher _addTeacher;
   final UpdateTeacher _updateTeacher;
   final DeleteTeacher _deleteTeacher;
+  final CreateTeacherWithAccount _createTeacherWithAccount;
 
   TeacherProvider({
     required GetTeachers getTeachers,
     required AddTeacher addTeacher,
     required UpdateTeacher updateTeacher,
     required DeleteTeacher deleteTeacher,
+    required CreateTeacherWithAccount createTeacherWithAccount,
   }) : _getTeachers = getTeachers,
        _addTeacher = addTeacher,
        _updateTeacher = updateTeacher,
-       _deleteTeacher = deleteTeacher;
+       _deleteTeacher = deleteTeacher,
+       _createTeacherWithAccount = createTeacherWithAccount;
 
   List<Teacher> _teachers = [];
   List<Teacher> get teachers => _teachers;
@@ -56,6 +62,37 @@ class TeacherProvider extends ChangeNotifier {
       return true;
     } catch (e) {
       _error = e.toString();
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> createTeacherWithAccount({
+    required Teacher teacher,
+    required String email,
+    required String password,
+    required List<TeachingAssignment> assignments,
+  }) async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      await _createTeacherWithAccount.execute(
+        teacher: teacher,
+        email: email,
+        password: password,
+        assignments: assignments,
+      );
+      _teachers = List<Teacher>.from(await _getTeachers.execute());
+      return true;
+    } on FirebaseAuthException catch (e) {
+      _error = e.code;
+      return false;
+    } catch (e) {
+      _error = e.toString().replaceFirst('Exception: ', '');
       return false;
     } finally {
       _isLoading = false;
@@ -102,5 +139,21 @@ class TeacherProvider extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  Teacher? findDuplicateTeacher({
+    required String name,
+    required String fatherName,
+  }) {
+    final normalizedName = name.trim().toLowerCase();
+    final normalizedFatherName = fatherName.trim().toLowerCase();
+
+    for (final teacher in _teachers) {
+      if (teacher.name.trim().toLowerCase() == normalizedName &&
+          teacher.fatherName.trim().toLowerCase() == normalizedFatherName) {
+        return teacher;
+      }
+    }
+    return null;
   }
 }

@@ -7,6 +7,7 @@ import 'package:madrasa_soffa/features/classes/presentation/providers/madrasa_cl
 import 'package:madrasa_soffa/features/subjects/presentation/providers/subject_provider.dart';
 import 'package:madrasa_soffa/features/classes/domain/entities/madrasa_class.dart';
 import 'package:madrasa_soffa/features/subjects/domain/entities/subject.dart';
+import 'package:madrasa_soffa/features/students/presentation/screens/students_screen.dart';
 
 class TeacherMyClassesScreen extends StatefulWidget {
   const TeacherMyClassesScreen({super.key});
@@ -167,39 +168,64 @@ class _TeacherMyClassesScreenState extends State<TeacherMyClassesScreen> {
               return Card(
                 elevation: 2,
                 margin: const EdgeInsets.only(bottom: 16.0),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _getLocalizedClassName(context, madrasaClass),
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => StudentsScreen(
+                          classId: classId,
+                          className: _getLocalizedClassName(context, madrasaClass),
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8.0,
-                        runSpacing: 8.0,
-                        children: subjectIds.map((subjectId) {
-                          final subject = subjectProvider.getSubjectById(subjectId);
-                          // Safely handle missing/inactive subject reference
-                          if (subject == null || !subject.isActive) {
-                            return const SizedBox.shrink();
-                          }
-                          
-                          return Chip(
-                            label: Text(_getLocalizedSubjectName(context, subject)),
-                            backgroundColor: Theme.of(context).primaryColor.withAlpha(25),
-                            labelStyle: TextStyle(
-                              color: Theme.of(context).primaryColor,
-                              fontWeight: FontWeight.w500,
+                    );
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                _getLocalizedClassName(context, madrasaClass),
+                                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
-                          );
-                        }).where((w) => w is! SizedBox).toList(), // Filter out empty space
-                      ),
-                    ],
+                            const Icon(
+                              Icons.arrow_forward_ios,
+                              size: 16,
+                              color: Colors.grey,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8.0,
+                          runSpacing: 8.0,
+                          children: subjectIds.map((subjectId) {
+                            final subject = subjectProvider.getSubjectById(subjectId);
+                            // Safely handle missing/inactive subject reference
+                            if (subject == null || !subject.isActive) {
+                              return const SizedBox.shrink();
+                            }
+                            
+                            return Chip(
+                              label: Text(_getLocalizedSubjectName(context, subject)),
+                              backgroundColor: Theme.of(context).primaryColor.withAlpha(25),
+                              labelStyle: TextStyle(
+                                color: Theme.of(context).primaryColor,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            );
+                          }).where((w) => w is! SizedBox).toList(), // Filter out empty space
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );

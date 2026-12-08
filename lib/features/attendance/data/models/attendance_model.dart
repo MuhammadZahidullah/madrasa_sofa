@@ -11,6 +11,7 @@ class AttendanceModel extends Attendance {
     required super.status,
     required super.createdAt,
     required super.updatedAt,
+    super.institutionId,
   });
 
   factory AttendanceModel.fromEntity(Attendance entity) {
@@ -23,6 +24,7 @@ class AttendanceModel extends Attendance {
       status: entity.status,
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,
+      institutionId: entity.institutionId,
     );
   }
 
@@ -34,13 +36,14 @@ class AttendanceModel extends Attendance {
       classId: data['classId'] as String? ?? '',
       teacherId: data['teacherId'] as String? ?? '',
       dateKey: data['dateKey'] as String? ?? '',
-      status: _parseStatus(data['status'] as String?),
+      status: _parseStatus(data['status'] ?? data['isPresent']),
       createdAt: data['createdAt'] != null
           ? (data['createdAt'] as Timestamp).toDate()
           : DateTime.now(),
       updatedAt: data['updatedAt'] != null
           ? (data['updatedAt'] as Timestamp).toDate()
           : DateTime.now(),
+      institutionId: data['institutionId'] as String?,
     );
   }
 
@@ -53,22 +56,30 @@ class AttendanceModel extends Attendance {
       'status': status.name.toLowerCase(),
       'createdAt': Timestamp.fromDate(createdAt),
       'updatedAt': Timestamp.fromDate(updatedAt),
+      if (institutionId != null) 'institutionId': institutionId,
     };
   }
 
-  static AttendanceStatus _parseStatus(String? statusStr) {
-    if (statusStr == null) {
-      throw FormatException('Attendance status cannot be null.');
+  static AttendanceStatus _parseStatus(dynamic statusVal) {
+    if (statusVal == null) {
+      throw const FormatException('Attendance status cannot be null.');
     }
-    switch (statusStr.toLowerCase()) {
+    if (statusVal is bool) {
+      return statusVal ? AttendanceStatus.present : AttendanceStatus.absent;
+    }
+    final normalized = statusVal.toString().trim().toLowerCase();
+    switch (normalized) {
       case 'present':
+      case 'p':
         return AttendanceStatus.present;
       case 'absent':
+      case 'a':
         return AttendanceStatus.absent;
       case 'leave':
+      case 'l':
         return AttendanceStatus.leave;
       default:
-        throw FormatException('Invalid or unsupported attendance status: $statusStr');
+        throw FormatException('Invalid or unsupported attendance status: $statusVal');
     }
   }
 }

@@ -33,9 +33,12 @@ class MadrasaClassProvider with ChangeNotifier {
   String? get error => _error;
 
   Future<void> fetchClasses() async {
-    _isLoading = true;
-    _error = null;
-    notifyListeners();
+    final hasExisting = _classes.isNotEmpty;
+    if (!hasExisting) {
+      _isLoading = true;
+      _error = null;
+      notifyListeners();
+    }
 
     try {
       // First try to seed if not already seeded
@@ -43,8 +46,11 @@ class MadrasaClassProvider with ChangeNotifier {
 
       final fetchedClasses = await getClassesUseCase();
       _classes = List<MadrasaClass>.from(fetchedClasses);
+      _error = null;
     } catch (e) {
-      _error = e.toString();
+      if (!hasExisting) {
+        _error = e.toString().replaceAll('Exception: ', '');
+      }
     } finally {
       _isLoading = false;
       notifyListeners();

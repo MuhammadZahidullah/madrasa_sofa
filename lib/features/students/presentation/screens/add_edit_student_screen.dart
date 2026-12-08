@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 import 'package:madrasa_soffa/core/theme/app_theme.dart';
 import 'package:madrasa_soffa/l10n/app_localizations.dart';
@@ -6,6 +7,7 @@ import '../../domain/entities/student.dart';
 import '../providers/student_provider.dart';
 import '../../../classes/domain/entities/madrasa_class.dart';
 import '../../../classes/presentation/providers/madrasa_class_provider.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 
 class AddEditStudentScreen extends StatefulWidget {
   final Student? student;
@@ -20,13 +22,18 @@ class AddEditStudentScreen extends StatefulWidget {
 class _AddEditStudentScreenState extends State<AddEditStudentScreen> {
   final _formKey = GlobalKey<FormState>();
 
+  late final String _studentId;
   late final TextEditingController _nameController;
   late final TextEditingController _fatherNameController;
   late final TextEditingController _rollNumberController;
   late final TextEditingController _phoneController;
   late final TextEditingController _addressController;
+  late final TextEditingController _emailController;
+  late final TextEditingController _passwordController;
   String? _selectedClassId;
   late bool _isActive;
+  bool _isPasswordVisible = false;
+  bool _isSaving = false;
 
   bool get _isEditing => widget.student != null;
 
@@ -34,11 +41,16 @@ class _AddEditStudentScreenState extends State<AddEditStudentScreen> {
   void initState() {
     super.initState();
     final s = widget.student;
+    _studentId = (s != null && s.id.isNotEmpty)
+        ? s.id
+        : FirebaseFirestore.instance.collection('students').doc().id;
     _nameController = TextEditingController(text: s?.name ?? '');
     _fatherNameController = TextEditingController(text: s?.fatherName ?? '');
     _rollNumberController = TextEditingController(text: s?.rollNumber ?? '');
     _phoneController = TextEditingController(text: s?.phone ?? '');
     _addressController = TextEditingController(text: s?.address ?? '');
+    _emailController = TextEditingController(text: s?.email ?? '');
+    _passwordController = TextEditingController();
     _isActive = s?.isActive ?? true;
 
     if (s != null && s.classId.isNotEmpty) {
@@ -69,6 +81,8 @@ class _AddEditStudentScreenState extends State<AddEditStudentScreen> {
     _rollNumberController.dispose();
     _phoneController.dispose();
     _addressController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
@@ -94,67 +108,234 @@ class _AddEditStudentScreenState extends State<AddEditStudentScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_isSaving) return;
+    setState(() {
+      _isSaving = true;
+    });
 
-    final classProvider = Provider.of<MadrasaClassProvider>(
-      context,
-      listen: false,
-    );
-    final availableClasses = classProvider.classes.where((c) {
-      return c.isActive || (_isEditing && c.id == widget.student?.classId);
-    }).toList();
+    try {
+      if (!_formKey.currentState!.validate()) return;
 
-    if (availableClasses.isEmpty ||
-        _selectedClassId == null ||
-        _selectedClassId!.trim().isEmpty) {
-      return;
-    }
-
-    final l10n = AppLocalizations.of(context)!;
-    final provider = Provider.of<StudentProvider>(context, listen: false);
-
-    final student = Student(
-      id: widget.student?.id ?? '',
-      name: _nameController.text.trim(),
-      fatherName: _fatherNameController.text.trim(),
-      rollNumber: _rollNumberController.text.trim(),
-      classId: _selectedClassId!,
-      phone: _phoneController.text.trim().isEmpty
-          ? null
-          : _phoneController.text.trim(),
-      address: _addressController.text.trim().isEmpty
-          ? null
-          : _addressController.text.trim(),
-      isActive: _isActive,
-      createdAt: widget.student?.createdAt ?? DateTime.now(),
-    );
-
-    final bool success;
-    if (_isEditing) {
-      success = await provider.updateStudent(student);
-    } else {
-      success = await provider.addStudent(student);
-    }
-
-    if (!mounted) return;
-
-    if (success) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _isEditing ? l10n.studentUpdatedSuccess : l10n.studentAddedSuccess,
-          ),
-          backgroundColor: AppTheme.primaryColor,
-        ),
+      final classProvider = Provider.of<MadrasaClassProvider>(
+        context,
+        listen: false,
       );
-      Navigator.pop(context);
-    } else if (provider.error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(provider.error!),
-          backgroundColor: Colors.redAccent,
-        ),
-      );
+      final availableClasses = classProvider.classes.where((c) {
+        return c.isActive || (_isEditing && c.id == widget.student?.classId);
+      }).toList();
+
+      if (availableClasses.isEmpty ||
+          _selectedClassId == null ||
+          _selectedClassId!.trim().isEmpty) {
+        return;
+      }
+
+      final l10n = AppLocalizations.of(context)!;
+      final provider = Provider.of<StudentProvider>(context, listen: false);
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+      final isTeacher = authProvider.appUser?.role == 'teacher';
+      final currentTeacherId = authProvider.appUser?.teacherId;
+
+      if (isTeacher) {
+        if (_isEditing) {
+          final student = Student(
+            id: widget.student!.id,
+            name: _nameController.text.trim(),
+            fatherName: _fatherNameController.text.trim(),
+            rollNumber: _rollNumberController.text.trim(),
+            classId: widget.student!.classId,
+            phone: _phoneController.text.trim().isEmpty
+                ? null
+                : _phoneController.text.trim(),
+            address: _addressController.text.trim().isEmpty
+                ? null
+                : _addressController.text.trim(),
+            isActive: _isActive,
+            createdAt: widget.student!.createdAt,
+            authUid: widget.student!.authUid,
+            email: _emailController.text.trim().isEmpty
+                ? null
+                : _emailController.text.trim(),
+            accountStatus: widget.student!.accountStatus,
+            requestedByTeacherId: widget.student!.requestedByTeacherId,
+          );
+
+          final success = await provider.updateStudent(student);
+          if (!mounted) return;
+
+          if (success) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(l10n.studentUpdatedSuccess),
+                backgroundColor: AppTheme.primaryColor,
+              ),
+            );
+            Navigator.pop(context);
+          } else if (provider.error != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(provider.error!),
+                backgroundColor: Colors.redAccent,
+              ),
+            );
+          }
+        } else {
+          final student = Student(
+            id: _studentId,
+            name: _nameController.text.trim(),
+            fatherName: _fatherNameController.text.trim(),
+            rollNumber: _rollNumberController.text.trim(),
+            classId: _selectedClassId!,
+            phone: _phoneController.text.trim().isEmpty
+                ? null
+                : _phoneController.text.trim(),
+            address: _addressController.text.trim().isEmpty
+                ? null
+                : _addressController.text.trim(),
+            isActive: _isActive,
+            createdAt: DateTime.now(),
+            authUid: null,
+            email: _emailController.text.trim().isEmpty
+                ? null
+                : _emailController.text.trim(),
+            accountStatus: 'pending',
+            requestedByTeacherId: currentTeacherId,
+          );
+
+          final success = await provider.addStudent(student);
+          if (!mounted) return;
+
+          if (success) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(l10n.studentRegistrationPending),
+                backgroundColor: AppTheme.primaryColor,
+              ),
+            );
+            Navigator.pop(context);
+          } else if (provider.error != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(provider.error!),
+                backgroundColor: Colors.redAccent,
+              ),
+            );
+          }
+        }
+      } else {
+        if (_isEditing) {
+          final student = Student(
+            id: widget.student!.id,
+            name: _nameController.text.trim(),
+            fatherName: _fatherNameController.text.trim(),
+            rollNumber: _rollNumberController.text.trim(),
+            classId: _selectedClassId!,
+            phone: _phoneController.text.trim().isEmpty
+                ? null
+                : _phoneController.text.trim(),
+            address: _addressController.text.trim().isEmpty
+                ? null
+                : _addressController.text.trim(),
+            isActive: _isActive,
+            createdAt: widget.student!.createdAt,
+            authUid: widget.student!.authUid,
+            email: _emailController.text.trim().isEmpty
+                ? null
+                : _emailController.text.trim(),
+            accountStatus: widget.student!.accountStatus,
+            requestedByTeacherId: widget.student!.requestedByTeacherId,
+          );
+
+          final success = await provider.updateStudent(student);
+          if (!mounted) return;
+
+          if (success) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(l10n.studentUpdatedSuccess),
+                backgroundColor: AppTheme.primaryColor,
+              ),
+            );
+            Navigator.pop(context);
+          } else if (provider.error != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(provider.error!),
+                backgroundColor: Colors.redAccent,
+              ),
+            );
+          }
+        } else {
+          final student = Student(
+            id: _studentId,
+            name: _nameController.text.trim(),
+            fatherName: _fatherNameController.text.trim(),
+            rollNumber: _rollNumberController.text.trim(),
+            classId: _selectedClassId!,
+            phone: _phoneController.text.trim().isEmpty
+                ? null
+                : _phoneController.text.trim(),
+            address: _addressController.text.trim().isEmpty
+                ? null
+                : _addressController.text.trim(),
+            isActive: _isActive,
+            createdAt: DateTime.now(),
+            authUid: null,
+            email: _emailController.text.trim(),
+            accountStatus: 'active',
+            requestedByTeacherId: null,
+          );
+
+          final email = _emailController.text.trim();
+          final password = _passwordController.text;
+
+          final success = await provider.createStudentWithAccount(
+            student: student,
+            email: email,
+            password: password,
+          );
+
+          if (!mounted) return;
+
+          if (success) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(l10n.studentAccountCreatedSuccess),
+                backgroundColor: AppTheme.primaryColor,
+              ),
+            );
+            Navigator.pop(context);
+          } else {
+            String errorMessage = l10n.studentAccountCreationFailed;
+            if (provider.error == 'email-already-in-use') {
+              errorMessage = l10n.emailAlreadyInUse;
+            } else if (provider.error == 'weak-password') {
+              errorMessage = l10n.weakPassword;
+            } else if (provider.error == 'invalid-email') {
+              errorMessage = l10n.invalidEmail;
+            } else if (provider.error == 'permission-denied') {
+              errorMessage = l10n.permissionDenied;
+            } else if (provider.error == 'student-creation-uncertain') {
+              errorMessage = l10n.studentCreationUncertain;
+            } else if (provider.error != null && provider.error!.isNotEmpty) {
+              errorMessage = provider.error!;
+            }
+
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(errorMessage),
+                backgroundColor: Colors.redAccent,
+              ),
+            );
+          }
+        }
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
+      }
     }
   }
 
@@ -163,13 +344,16 @@ class _AddEditStudentScreenState extends State<AddEditStudentScreen> {
     final l10n = AppLocalizations.of(context)!;
     final provider = Provider.of<StudentProvider>(context);
     final classProvider = Provider.of<MadrasaClassProvider>(context);
+    final authProvider = Provider.of<AuthProvider>(context);
+    final isTeacher = authProvider.appUser?.role == 'teacher';
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isClassLocked = isTeacher || _isEditing;
 
     final availableClasses = classProvider.classes.where((c) {
       return c.isActive || (_isEditing && c.id == widget.student?.classId);
     }).toList();
     final hasAvailableClasses = availableClasses.isNotEmpty;
-    final isSubmittable = !provider.isLoading && hasAvailableClasses;
+    final isSubmittable = !provider.isLoading && !_isSaving && hasAvailableClasses;
 
     return Scaffold(
       appBar: AppBar(
@@ -361,11 +545,13 @@ class _AddEditStudentScreenState extends State<AddEditStudentScreen> {
                               child: Text(localizedName),
                             );
                           }).toList(),
-                          onChanged: (val) {
-                            setState(() {
-                              _selectedClassId = val;
-                            });
-                          },
+                          onChanged: isClassLocked
+                              ? null
+                              : (val) {
+                                  setState(() {
+                                    _selectedClassId = val;
+                                  });
+                                },
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
                               return l10n.classRequired;
@@ -400,6 +586,29 @@ class _AddEditStudentScreenState extends State<AddEditStudentScreen> {
                         prefixIcon: const Icon(Icons.location_on_outlined),
                       ),
                     ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      autocorrect: false,
+                      decoration: InputDecoration(
+                        labelText: l10n.email,
+                        hintText: l10n.enterEmail,
+                        prefixIcon: const Icon(Icons.email_outlined),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return l10n.emailRequired;
+                        }
+                        final emailRegex = RegExp(
+                          r'^[\w\.\-]+@([\w\-]+\.)+[\w\-]{2,4}$',
+                        );
+                        if (!emailRegex.hasMatch(value.trim())) {
+                          return l10n.invalidEmail;
+                        }
+                        return null;
+                      },
+                    ),
                     const SizedBox(height: 12),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
@@ -422,6 +631,112 @@ class _AddEditStudentScreenState extends State<AddEditStudentScreen> {
                     ),
                   ],
                 ),
+                if (isTeacher && !_isEditing) ...[
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.amber.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: Colors.amber.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.info_outline,
+                          color: Colors.amber,
+                          size: 24,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            l10n.pendingAccountsSubtitle,
+                            style: const TextStyle(
+                              color: Colors.amber,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                if (!isTeacher && !_isEditing) ...[
+                  const SizedBox(height: 16),
+                  _buildCard(
+                    context,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.lock_outline,
+                            color: AppTheme.primaryColor,
+                            size: 22,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            l10n.accountDetails,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.studentAccountDetailsSubtitle,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: isDark ? Colors.grey[400] : Colors.grey[600],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Divider(
+                        height: 1,
+                        thickness: 0.8,
+                        color: Theme.of(context).dividerColor.withValues(alpha: 0.08),
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _passwordController,
+                        obscureText: !_isPasswordVisible,
+                        decoration: InputDecoration(
+                          labelText: l10n.password,
+                          hintText: l10n.enterPassword,
+                          prefixIcon: const Icon(Icons.lock_outline),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              _isPasswordVisible
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+                            ),
+                            tooltip: _isPasswordVisible
+                                ? l10n.hidePassword
+                                : l10n.showPassword,
+                            onPressed: () {
+                              setState(() {
+                                _isPasswordVisible = !_isPasswordVisible;
+                              });
+                            },
+                          ),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return l10n.passwordRequired;
+                          }
+                          if (value.length < 6) {
+                            return l10n.passwordTooShort;
+                          }
+                          return null;
+                        },
+                      ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 24),
                 ElevatedButton(
                   onPressed: isSubmittable ? _submit : null,
@@ -434,7 +749,7 @@ class _AddEditStudentScreenState extends State<AddEditStudentScreen> {
                     ),
                     elevation: 0,
                   ),
-                  child: provider.isLoading
+                  child: (provider.isLoading || _isSaving)
                       ? const SizedBox(
                           height: 22,
                           width: 22,

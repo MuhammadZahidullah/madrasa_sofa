@@ -5,6 +5,7 @@ import 'package:madrasa_soffa/l10n/app_localizations.dart';
 import 'package:madrasa_soffa/features/auth/presentation/providers/auth_provider.dart';
 import 'package:madrasa_soffa/features/auth/presentation/screens/login_screen.dart';
 import 'package:madrasa_soffa/features/dashboard/presentation/screens/admin_dashboard.dart';
+import 'package:madrasa_soffa/features/dashboard/presentation/screens/super_admin_dashboard.dart';
 import 'package:madrasa_soffa/features/dashboard/presentation/screens/teacher_dashboard.dart';
 import 'package:madrasa_soffa/features/dashboard/presentation/screens/student_dashboard.dart';
 
@@ -42,9 +43,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
+          return _buildLoadingScreen(context);
         }
 
         if (snapshot.hasData) {
@@ -87,27 +86,61 @@ class _AuthWrapperState extends State<AuthWrapper> {
                     ),
                   );
                 }
-                return const Scaffold(
-                  body: Center(child: CircularProgressIndicator()),
-                );
+                return _buildLoadingScreen(context);
               }
 
-              final role = authProvider.appUser!.role;
-              if (role == 'admin') {
+              final user = authProvider.appUser!;
+              if (user.isSuperAdmin || user.role == 'superAdmin') {
+                return const SuperAdminDashboard();
+              } else if (user.isAdmin || user.role == 'admin') {
                 return const AdminDashboard();
-              } else if (role == 'teacher') {
+              } else if (user.isTeacher || user.role == 'teacher') {
                 return const TeacherDashboard();
-              } else if (role == 'student') {
+              } else if (user.isStudent || user.role == 'student') {
                 return const StudentDashboard();
               }
 
-              return const Scaffold(body: Center(child: Text('Unknown role')));
+              return Scaffold(
+                body: Center(
+                  child: Text(
+                    AppLocalizations.of(context)?.unknownRole ?? 'Unknown role',
+                  ),
+                ),
+              );
             },
           );
         }
 
         return const LoginScreen();
       },
+    );
+  }
+
+  Widget _buildLoadingScreen(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(
+              'assets/images/suffah_logo.png',
+              width: 160,
+              height: 160,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: Theme.of(context).primaryColor,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -119,10 +152,18 @@ class _AuthWrapperState extends State<AuthWrapper> {
       return l10n.accountDisabled;
     } else if (errorCode == 'unknown-role') {
       return l10n.unknownRole;
+    } else if (errorCode == 'institution-not-assigned') {
+      return l10n.institutionNotAssigned;
     } else if (errorCode == 'profile-fetch-failed') {
       return l10n.profileFetchFailed;
     } else if (errorCode == 'teacher-not-linked') {
       return l10n.teacherNotLinked;
+    } else if (errorCode == 'teacher-not-found') {
+      return l10n.teacherProfileNotFound;
+    } else if (errorCode == 'teacher-inactive') {
+      return l10n.teacherAccountInactive;
+    } else if (errorCode == 'permission-denied') {
+      return l10n.permissionDenied;
     }
     return errorCode;
   }

@@ -13,6 +13,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:madrasa_soffa/features/attendance/data/datasources/attendance_remote_data_source.dart';
 import 'package:madrasa_soffa/features/attendance/data/repositories/attendance_repository_impl.dart';
 import 'package:madrasa_soffa/features/attendance/domain/usecases/get_attendance_for_class_and_date.dart';
+import 'package:madrasa_soffa/features/attendance/domain/usecases/stream_attendance_for_class_and_date.dart';
 import 'package:madrasa_soffa/features/attendance/domain/usecases/save_attendance_records.dart';
 import 'package:madrasa_soffa/features/attendance/presentation/providers/attendance_provider.dart' as new_attendance;
 import 'package:madrasa_soffa/features/students/domain/usecases/get_students_by_class_id.dart';
@@ -21,6 +22,7 @@ import 'package:madrasa_soffa/features/auth/data/repositories/auth_repository_im
 import 'package:madrasa_soffa/features/auth/domain/usecases/login_user.dart';
 import 'package:madrasa_soffa/features/auth/domain/usecases/logout_user.dart';
 import 'package:madrasa_soffa/features/auth/domain/usecases/get_current_user.dart';
+import 'package:madrasa_soffa/features/auth/domain/usecases/change_password.dart';
 import 'package:madrasa_soffa/features/auth/presentation/providers/auth_provider.dart';
 import 'package:madrasa_soffa/features/auth/presentation/screens/auth_wrapper.dart';
 import 'package:madrasa_soffa/features/students/data/datasources/student_remote_data_source.dart';
@@ -29,6 +31,9 @@ import 'package:madrasa_soffa/features/students/domain/usecases/get_students.dar
 import 'package:madrasa_soffa/features/students/domain/usecases/add_student.dart';
 import 'package:madrasa_soffa/features/students/domain/usecases/update_student.dart';
 import 'package:madrasa_soffa/features/students/domain/usecases/delete_student.dart';
+import 'package:madrasa_soffa/features/students/domain/usecases/create_student_with_account.dart';
+import 'package:madrasa_soffa/features/students/domain/usecases/get_pending_students.dart';
+import 'package:madrasa_soffa/features/students/domain/usecases/approve_student_account.dart';
 import 'package:madrasa_soffa/features/students/presentation/providers/student_provider.dart';
 import 'package:madrasa_soffa/features/classes/data/datasources/class_remote_data_source.dart';
 import 'package:madrasa_soffa/features/classes/data/repositories/class_repository_impl.dart';
@@ -42,9 +47,11 @@ import 'package:madrasa_soffa/features/classes/presentation/providers/madrasa_cl
 import 'package:madrasa_soffa/features/teachers/data/datasources/teacher_remote_data_source.dart';
 import 'package:madrasa_soffa/features/teachers/data/repositories/teacher_repository_impl.dart';
 import 'package:madrasa_soffa/features/teachers/domain/usecases/get_teachers.dart';
+import 'package:madrasa_soffa/features/teachers/domain/usecases/get_teacher_by_id.dart';
 import 'package:madrasa_soffa/features/teachers/domain/usecases/add_teacher.dart';
 import 'package:madrasa_soffa/features/teachers/domain/usecases/update_teacher.dart';
 import 'package:madrasa_soffa/features/teachers/domain/usecases/delete_teacher.dart';
+import 'package:madrasa_soffa/features/teachers/domain/usecases/create_teacher_with_account.dart';
 import 'package:madrasa_soffa/features/teachers/presentation/providers/teacher_provider.dart';
 import 'package:madrasa_soffa/features/subjects/data/datasources/subject_remote_data_source.dart';
 import 'package:madrasa_soffa/features/subjects/data/repositories/subject_repository_impl.dart';
@@ -57,7 +64,46 @@ import 'package:madrasa_soffa/features/teaching_assignments/data/datasources/tea
 import 'package:madrasa_soffa/features/teaching_assignments/data/repositories/teaching_assignment_repository_impl.dart';
 import 'package:madrasa_soffa/features/teaching_assignments/domain/usecases/get_assignments_by_teacher.dart';
 import 'package:madrasa_soffa/features/teaching_assignments/domain/usecases/save_teacher_assignments.dart';
+import 'package:madrasa_soffa/features/teaching_assignments/domain/usecases/backfill_teacher_class_access.dart';
 import 'package:madrasa_soffa/features/teaching_assignments/presentation/providers/teaching_assignment_provider.dart';
+import 'package:madrasa_soffa/features/results/data/datasources/exam_remote_data_source.dart';
+import 'package:madrasa_soffa/features/results/data/datasources/marks_remote_data_source.dart';
+import 'package:madrasa_soffa/features/results/data/repositories/exam_repository_impl.dart';
+import 'package:madrasa_soffa/features/results/data/repositories/marks_repository_impl.dart';
+import 'package:madrasa_soffa/features/results/domain/usecases/get_exams.dart';
+import 'package:madrasa_soffa/features/results/domain/usecases/add_exam.dart';
+import 'package:madrasa_soffa/features/results/domain/usecases/update_exam.dart';
+import 'package:madrasa_soffa/features/results/domain/usecases/delete_exam.dart';
+import 'package:madrasa_soffa/features/results/domain/usecases/get_marks_for_class_subject_exam.dart';
+import 'package:madrasa_soffa/features/results/domain/usecases/get_marks_for_student.dart';
+import 'package:madrasa_soffa/features/results/domain/usecases/get_marks_for_class_and_exam.dart';
+import 'package:madrasa_soffa/features/results/domain/usecases/save_marks.dart';
+import 'package:madrasa_soffa/features/results/presentation/providers/exam_provider.dart';
+import 'package:madrasa_soffa/features/results/presentation/providers/marks_provider.dart';
+import 'package:madrasa_soffa/features/attendance/domain/usecases/get_attendance_for_date.dart';
+import 'package:madrasa_soffa/features/attendance/domain/usecases/get_attendance_for_student.dart';
+import 'package:madrasa_soffa/features/attendance/domain/usecases/get_attendance_for_class_and_date_range.dart';
+import 'package:madrasa_soffa/features/fees/data/datasources/fee_remote_data_source.dart';
+import 'package:madrasa_soffa/features/fees/data/repositories/fee_repository_impl.dart';
+import 'package:madrasa_soffa/features/books/data/datasources/book_progress_remote_data_source.dart';
+import 'package:madrasa_soffa/features/books/data/repositories/book_progress_repository_impl.dart';
+import 'package:madrasa_soffa/features/books/presentation/providers/book_progress_provider.dart';
+import 'package:madrasa_soffa/features/fees/presentation/providers/admin_fee_provider.dart';
+import 'package:madrasa_soffa/features/institutions/data/datasources/institution_remote_data_source.dart';
+import 'package:madrasa_soffa/features/institutions/data/repositories/institution_repository_impl.dart';
+import 'package:madrasa_soffa/features/institutions/domain/usecases/get_institutions.dart';
+import 'package:madrasa_soffa/features/institutions/domain/usecases/add_institution.dart';
+import 'package:madrasa_soffa/features/institutions/domain/usecases/create_institution_admin.dart';
+import 'package:madrasa_soffa/features/institutions/domain/usecases/update_institution_status.dart';
+import 'package:madrasa_soffa/features/institutions/domain/usecases/update_institution_approval_status.dart';
+import 'package:madrasa_soffa/features/institutions/domain/usecases/submit_institution_request.dart';
+import 'package:madrasa_soffa/features/institutions/domain/usecases/get_institution_requests.dart';
+import 'package:madrasa_soffa/features/calendar/data/datasources/calendar_remote_data_source.dart';
+import 'package:madrasa_soffa/features/calendar/data/repositories/calendar_repository_impl.dart';
+import 'package:madrasa_soffa/features/calendar/presentation/providers/calendar_provider.dart';
+import 'package:madrasa_soffa/features/institutions/domain/usecases/approve_institution_request.dart';
+import 'package:madrasa_soffa/features/institutions/domain/usecases/reject_institution_request.dart';
+import 'package:madrasa_soffa/features/institutions/presentation/providers/institution_provider.dart';
 import 'package:madrasa_soffa/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
@@ -88,8 +134,36 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (_) {
+            final remoteDataSource = AuthRemoteDataSource();
+            final authRepository = AuthRepositoryImpl(remoteDataSource);
+            final loginUser = LoginUser(authRepository);
+            final logoutUser = LogoutUser(authRepository);
+            final getCurrentUser = GetCurrentUser(authRepository);
+            final changePassword = ChangePassword(authRepository);
+
+            final teacherRemoteDataSource = TeacherRemoteDataSourceImpl(
+              firestore: FirebaseFirestore.instance,
+            );
+            final teacherRepository = TeacherRepositoryImpl(
+              remoteDataSource: teacherRemoteDataSource,
+            );
+            final getTeacherById = GetTeacherById(teacherRepository);
+
+            return AuthProvider(
+              loginUser: loginUser,
+              logoutUser: logoutUser,
+              getCurrentUser: getCurrentUser,
+              changePassword: changePassword,
+              getTeacherById: getTeacherById,
+            );
+          },
+        ),
+        ChangeNotifierProvider(
+          create: (context) {
+            final authProvider = context.read<AuthProvider>();
             final studentRemote = StudentRemoteDataSourceImpl(
               firestore: FirebaseFirestore.instance,
+              institutionIdResolver: () => authProvider.currentInstitutionId,
             );
             final studentRepo = StudentRepositoryImpl(
               remoteDataSource: studentRemote,
@@ -98,6 +172,7 @@ class MyApp extends StatelessWidget {
 
             final assignmentRemote = TeachingAssignmentRemoteDataSourceImpl(
               firestore: FirebaseFirestore.instance,
+              institutionIdResolver: () => authProvider.currentInstitutionId,
             );
             final assignmentRepo = TeachingAssignmentRepositoryImpl(
               remoteDataSource: assignmentRemote,
@@ -106,57 +181,69 @@ class MyApp extends StatelessWidget {
 
             final attendanceRemote = AttendanceRemoteDataSourceImpl(
               firestore: FirebaseFirestore.instance,
+              institutionIdResolver: () => authProvider.currentInstitutionId,
             );
             final attendanceRepo = AttendanceRepositoryImpl(
               remoteDataSource: attendanceRemote,
             );
             final getAttendanceForClassAndDate = GetAttendanceForClassAndDate(attendanceRepo);
+            final getAttendanceForStudent = GetAttendanceForStudent(attendanceRepo);
+            final getAttendanceForDate = GetAttendanceForDate(attendanceRepo);
             final saveAttendanceRecords = SaveAttendanceRecords(attendanceRepo);
+            final streamAttendanceForClassAndDate = StreamAttendanceForClassAndDate(attendanceRepo);
+            final getAttendanceForClassAndDateRange = GetAttendanceForClassAndDateRange(attendanceRepo);
+
+            final calendarRemote = CalendarRemoteDataSourceImpl(
+              firestore: FirebaseFirestore.instance,
+              institutionIdResolver: () => authProvider.currentInstitutionId,
+            );
+            final calendarRepo = CalendarRepositoryImpl(
+              remoteDataSource: calendarRemote,
+            );
 
             return new_attendance.AttendanceProvider(
               getAssignmentsByTeacher: getAssignmentsByTeacher,
               getStudentsByClassId: getStudentsByClassId,
               getAttendanceForClassAndDate: getAttendanceForClassAndDate,
+              getAttendanceForStudent: getAttendanceForStudent,
+              getAttendanceForDate: getAttendanceForDate,
               saveAttendanceRecords: saveAttendanceRecords,
+              streamAttendanceForClassAndDate: streamAttendanceForClassAndDate,
+              getAttendanceForClassAndDateRange: getAttendanceForClassAndDateRange,
+              calendarRepository: calendarRepo,
             );
           },
         ),
         ChangeNotifierProvider(create: (_) => FeeProvider()..loadFees()),
         ChangeNotifierProvider(create: (_) => LessonProvider()..loadLessons()),
         ChangeNotifierProvider(
-          create: (_) {
-            final remoteDataSource = AuthRemoteDataSource();
-            final authRepository = AuthRepositoryImpl(remoteDataSource);
-            final loginUser = LoginUser(authRepository);
-            final logoutUser = LogoutUser(authRepository);
-            final getCurrentUser = GetCurrentUser(authRepository);
-            return AuthProvider(
-              loginUser: loginUser,
-              logoutUser: logoutUser,
-              getCurrentUser: getCurrentUser,
-            );
-          },
-        ),
-        ChangeNotifierProvider(
-          create: (_) {
+          create: (context) {
+            final authProvider = context.read<AuthProvider>();
             final remoteDataSource = StudentRemoteDataSourceImpl(
               firestore: FirebaseFirestore.instance,
+              institutionIdResolver: () => authProvider.currentInstitutionId,
             );
             final studentRepository = StudentRepositoryImpl(
               remoteDataSource: remoteDataSource,
             );
             return StudentProvider(
               getStudents: GetStudents(studentRepository),
+              getStudentsByClassId: GetStudentsByClassId(studentRepository),
               addStudent: AddStudent(studentRepository),
               updateStudent: UpdateStudent(studentRepository),
               deleteStudent: DeleteStudent(studentRepository),
+              createStudentWithAccount: CreateStudentWithAccount(studentRepository),
+              getPendingStudents: GetPendingStudents(studentRepository),
+              approveStudentAccount: ApproveStudentAccount(studentRepository),
             );
           },
         ),
         ChangeNotifierProvider(
-          create: (_) {
+          create: (context) {
+            final authProvider = context.read<AuthProvider>();
             final remoteDataSource = ClassRemoteDataSourceImpl(
               FirebaseFirestore.instance,
+              institutionIdResolver: () => authProvider.currentInstitutionId,
             );
             final repository = ClassRepositoryImpl(remoteDataSource);
             return MadrasaClassProvider(
@@ -166,13 +253,15 @@ class MyApp extends StatelessWidget {
               updateClassUseCase: UpdateClass(repository),
               deleteClassUseCase: DeleteClass(repository),
               checkClassHasStudentsUseCase: CheckClassHasStudents(repository),
-            )..fetchClasses();
+            );
           },
         ),
         ChangeNotifierProvider(
-          create: (_) {
+          create: (context) {
+            final authProvider = context.read<AuthProvider>();
             final remoteDataSource = TeacherRemoteDataSourceImpl(
               firestore: FirebaseFirestore.instance,
+              institutionIdResolver: () => authProvider.currentInstitutionId,
             );
             final teacherRepository = TeacherRepositoryImpl(
               remoteDataSource: remoteDataSource,
@@ -180,6 +269,7 @@ class MyApp extends StatelessWidget {
             
             final assignmentRemoteDataSource = TeachingAssignmentRemoteDataSourceImpl(
               firestore: FirebaseFirestore.instance,
+              institutionIdResolver: () => authProvider.currentInstitutionId,
             );
             final assignmentRepository = TeachingAssignmentRepositoryImpl(
               remoteDataSource: assignmentRemoteDataSource,
@@ -190,13 +280,16 @@ class MyApp extends StatelessWidget {
               addTeacher: AddTeacher(teacherRepository),
               updateTeacher: UpdateTeacher(teacherRepository),
               deleteTeacher: DeleteTeacher(teacherRepository, assignmentRepository),
+              createTeacherWithAccount: CreateTeacherWithAccount(teacherRepository),
             );
           },
         ),
         ChangeNotifierProvider(
-          create: (_) {
+          create: (context) {
+            final authProvider = context.read<AuthProvider>();
             final remoteDataSource = SubjectRemoteDataSourceImpl(
               firestore: FirebaseFirestore.instance,
+              institutionIdResolver: () => authProvider.currentInstitutionId,
             );
             final subjectRepository = SubjectRepositoryImpl(
               remoteDataSource: remoteDataSource,
@@ -210,9 +303,11 @@ class MyApp extends StatelessWidget {
           },
         ),
         ChangeNotifierProvider(
-          create: (_) {
+          create: (context) {
+            final authProvider = context.read<AuthProvider>();
             final remoteDataSource = TeachingAssignmentRemoteDataSourceImpl(
               firestore: FirebaseFirestore.instance,
+              institutionIdResolver: () => authProvider.currentInstitutionId,
             );
             final repository = TeachingAssignmentRepositoryImpl(
               remoteDataSource: remoteDataSource,
@@ -220,7 +315,111 @@ class MyApp extends StatelessWidget {
             return TeachingAssignmentProvider(
               getAssignmentsByTeacher: GetAssignmentsByTeacher(repository),
               saveTeacherAssignments: SaveTeacherAssignments(repository),
+              backfillTeacherClassAccess: BackfillTeacherClassAccess(
+                firestore: FirebaseFirestore.instance,
+                institutionIdResolver: () => authProvider.currentInstitutionId,
+              ),
             );
+          },
+        ),
+        ChangeNotifierProvider(
+          create: (context) {
+            final authProvider = context.read<AuthProvider>();
+            final remoteDataSource = ExamRemoteDataSourceImpl(
+              firestore: FirebaseFirestore.instance,
+              institutionIdResolver: () => authProvider.currentInstitutionId,
+            );
+            final repository = ExamRepositoryImpl(
+              remoteDataSource: remoteDataSource,
+            );
+            return ExamProvider(
+              getExams: GetExams(repository),
+              addExam: AddExam(repository),
+              updateExam: UpdateExam(repository),
+              deleteExam: DeleteExam(repository),
+            );
+          },
+        ),
+        ChangeNotifierProvider(
+          create: (context) {
+            final authProvider = context.read<AuthProvider>();
+            final remoteDataSource = MarksRemoteDataSourceImpl(
+              firestore: FirebaseFirestore.instance,
+              institutionIdResolver: () => authProvider.currentInstitutionId,
+            );
+            final repository = MarksRepositoryImpl(
+              remoteDataSource: remoteDataSource,
+            );
+            return MarksProvider(
+              getMarksForClassSubjectExam: GetMarksForClassSubjectExam(repository),
+              getMarksForStudent: GetMarksForStudent(repository),
+              getMarksForClassAndExam: GetMarksForClassAndExam(repository),
+              saveMarks: SaveMarks(repository),
+            );
+          },
+        ),
+        ChangeNotifierProvider(
+          create: (context) {
+            final authProvider = context.read<AuthProvider>();
+            final remoteDataSource = BookProgressRemoteDataSourceImpl(
+              firestore: FirebaseFirestore.instance,
+              institutionIdResolver: () => authProvider.currentInstitutionId,
+            );
+            final bookProgressRepository = BookProgressRepositoryImpl(
+              dataSource: remoteDataSource,
+            );
+            return BookProgressProvider(repository: bookProgressRepository);
+          },
+        ),
+        ChangeNotifierProvider(
+          create: (_) => FeeProvider(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) {
+            final authProvider = context.read<AuthProvider>();
+            final remoteDataSource = FeeRemoteDataSourceImpl(
+              firestore: FirebaseFirestore.instance,
+              institutionIdResolver: () => authProvider.currentInstitutionId,
+            );
+            final feeRepository = FeeRepositoryImpl(
+              remoteDataSource: remoteDataSource,
+            );
+            return AdminFeeProvider(feeRepository: feeRepository);
+          },
+        ),
+        ChangeNotifierProvider<InstitutionProvider>(
+          create: (_) {
+            final remoteDataSource = InstitutionRemoteDataSourceImpl(
+              firestore: FirebaseFirestore.instance,
+            );
+            final repository = InstitutionRepositoryImpl(
+              remoteDataSource: remoteDataSource,
+            );
+            return InstitutionProvider(
+              getInstitutions: GetInstitutions(repository),
+              addInstitution: AddInstitution(repository),
+              createInstitutionAdmin: CreateInstitutionAdmin(repository),
+              updateInstitutionStatus: UpdateInstitutionStatus(repository),
+              updateInstitutionApprovalStatus:
+                  UpdateInstitutionApprovalStatus(repository),
+              submitInstitutionRequest: SubmitInstitutionRequest(repository),
+              getInstitutionRequests: GetInstitutionRequests(repository),
+              approveInstitutionRequest: ApproveInstitutionRequest(repository),
+              rejectInstitutionRequest: RejectInstitutionRequest(repository),
+            );
+          },
+        ),
+        ChangeNotifierProvider(
+          create: (context) {
+            final authProvider = context.read<AuthProvider>();
+            final remoteDataSource = CalendarRemoteDataSourceImpl(
+              firestore: FirebaseFirestore.instance,
+              institutionIdResolver: () => authProvider.currentInstitutionId,
+            );
+            final repository = CalendarRepositoryImpl(
+              remoteDataSource: remoteDataSource,
+            );
+            return CalendarProvider(repository: repository);
           },
         ),
       ],
@@ -228,7 +427,7 @@ class MyApp extends StatelessWidget {
         builder: (context, localeProvider, child) {
           return MaterialApp(
             debugShowCheckedModeBanner: false,
-            title: 'Madrasa Soffa',
+            title: 'Suffah Education',
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             locale: localeProvider.locale,

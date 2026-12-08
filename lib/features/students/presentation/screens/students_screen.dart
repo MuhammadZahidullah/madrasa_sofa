@@ -6,6 +6,7 @@ import '../../domain/entities/student.dart';
 import '../providers/student_provider.dart';
 import '../../../classes/domain/entities/madrasa_class.dart';
 import '../../../classes/presentation/providers/madrasa_class_provider.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import 'add_edit_student_screen.dart';
 
 class StudentsScreen extends StatefulWidget {
@@ -33,7 +34,9 @@ class _StudentsScreenState extends State<StudentsScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<StudentProvider>(context, listen: false);
-      if (provider.students.isEmpty && provider.error == null) {
+      if (widget.classId != null && widget.classId != 'unassigned') {
+        provider.fetchStudentsByClassId(widget.classId!);
+      } else {
         provider.fetchStudents();
       }
       final classProvider = Provider.of<MadrasaClassProvider>(
@@ -152,6 +155,8 @@ class _StudentsScreenState extends State<StudentsScreen> {
     final l10n = AppLocalizations.of(context)!;
     final provider = Provider.of<StudentProvider>(context);
     final classProvider = Provider.of<MadrasaClassProvider>(context);
+    final authProvider = Provider.of<AuthProvider>(context);
+    final isAdmin = authProvider.appUser?.role == 'admin';
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final filteredStudents = provider.students.where((student) {
@@ -261,6 +266,7 @@ class _StudentsScreenState extends State<StudentsScreen> {
                 filteredStudents,
                 isDark,
                 l10n,
+                isAdmin,
               ),
             ),
           ],
@@ -296,6 +302,7 @@ class _StudentsScreenState extends State<StudentsScreen> {
     List<Student> filteredStudents,
     bool isDark,
     AppLocalizations l10n,
+    bool isAdmin,
   ) {
     if (provider.isLoading && provider.students.isEmpty) {
       return const Center(
@@ -334,7 +341,13 @@ class _StudentsScreenState extends State<StudentsScreen> {
               ),
               const SizedBox(height: 16),
               ElevatedButton.icon(
-                onPressed: () => provider.fetchStudents(),
+                onPressed: () {
+                  if (widget.classId != null && widget.classId != 'unassigned') {
+                    provider.fetchStudentsByClassId(widget.classId!);
+                  } else {
+                    provider.fetchStudents();
+                  }
+                },
                 icon: const Icon(Icons.refresh),
                 label: Text(l10n.retry),
                 style: ElevatedButton.styleFrom(
@@ -431,7 +444,13 @@ class _StudentsScreenState extends State<StudentsScreen> {
 
     return RefreshIndicator(
       color: AppTheme.primaryColor,
-      onRefresh: () => provider.fetchStudents(),
+      onRefresh: () async {
+        if (widget.classId != null && widget.classId != 'unassigned') {
+          await provider.fetchStudentsByClassId(widget.classId!);
+        } else {
+          await provider.fetchStudents();
+        }
+      },
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
@@ -444,6 +463,7 @@ class _StudentsScreenState extends State<StudentsScreen> {
             classProvider,
             isDark,
             l10n,
+            isAdmin,
           );
         },
       ),
@@ -456,6 +476,7 @@ class _StudentsScreenState extends State<StudentsScreen> {
     MadrasaClassProvider classProvider,
     bool isDark,
     AppLocalizations l10n,
+    bool isAdmin,
   ) {
     final initial = student.name.isNotEmpty
         ? student.name[0].toUpperCase()
@@ -533,15 +554,17 @@ class _StudentsScreenState extends State<StudentsScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 4),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline, size: 20),
-                  color: Colors.redAccent,
-                  tooltip: l10n.delete,
-                  constraints: const BoxConstraints(),
-                  padding: const EdgeInsets.all(6),
-                  onPressed: () => _confirmDelete(context, student),
-                ),
+                if (isAdmin) ...[
+                  const SizedBox(width: 4),
+                  IconButton(
+                    icon: const Icon(Icons.delete_outline, size: 20),
+                    color: Colors.redAccent,
+                    tooltip: l10n.delete,
+                    constraints: const BoxConstraints(),
+                    padding: const EdgeInsets.all(6),
+                    onPressed: () => _confirmDelete(context, student),
+                  ),
+                ],
               ],
             ),
             const SizedBox(height: 10),
@@ -582,6 +605,8 @@ class _StudentsScreenState extends State<StudentsScreen> {
                     isDark,
                   ),
                 _buildStatusPill(student.isActive, l10n),
+                if (student.accountStatus == 'pending')
+                  _buildAccountStatusPill(student.accountStatus, l10n),
               ],
             ),
           ],
@@ -645,6 +670,37 @@ class _StudentsScreenState extends State<StudentsScreen> {
           const SizedBox(width: 4),
           Text(
             isActive ? l10n.active : l10n.inactive,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAccountStatusPill(String status, AppLocalizations l10n) {
+    final isPending = status == 'pending';
+    final color = isPending ? Colors.amber.shade800 : AppTheme.primaryColor;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            isPending ? l10n.pending : l10n.active,
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,

@@ -12,6 +12,12 @@ class StudentModel extends Student {
     super.address,
     super.isActive = true,
     required super.createdAt,
+    super.authUid,
+    super.email,
+    super.accountStatus = 'active',
+    super.requestedByTeacherId,
+    super.customMonthlyFee,
+    super.institutionId,
   });
 
   factory StudentModel.fromEntity(Student student) {
@@ -25,6 +31,12 @@ class StudentModel extends Student {
       address: student.address,
       isActive: student.isActive,
       createdAt: student.createdAt,
+      authUid: student.authUid,
+      email: student.email,
+      accountStatus: student.accountStatus,
+      requestedByTeacherId: student.requestedByTeacherId,
+      customMonthlyFee: student.customMonthlyFee,
+      institutionId: student.institutionId,
     );
   }
 
@@ -42,11 +54,17 @@ class StudentModel extends Student {
       createdAt: data['createdAt'] != null
           ? (data['createdAt'] as Timestamp).toDate()
           : DateTime.now(),
+      authUid: data['authUid'] as String?,
+      email: data['email'] as String?,
+      accountStatus: data['accountStatus'] as String? ?? 'active',
+      requestedByTeacherId: data['requestedByTeacherId'] as String?,
+      customMonthlyFee: (data['customMonthlyFee'] as num?)?.toDouble(),
+      institutionId: data['institutionId'] as String?,
     );
   }
 
   Map<String, dynamic> toFirestore() {
-    return {
+    final map = <String, dynamic>{
       'name': name,
       'fatherName': fatherName,
       'classId': classId,
@@ -55,6 +73,15 @@ class StudentModel extends Student {
       'address': address,
       'isActive': isActive,
       'createdAt': Timestamp.fromDate(createdAt),
+      'accountStatus': accountStatus,
     };
+    if (customMonthlyFee != null) map['customMonthlyFee'] = customMonthlyFee;
+    if (authUid != null) map['authUid'] = authUid;
+    if (email != null) map['email'] = email;
+    if (requestedByTeacherId != null) {
+      map['requestedByTeacherId'] = requestedByTeacherId;
+    }
+    if (institutionId != null) map['institutionId'] = institutionId;
+    return map;
   }
 }

@@ -6,6 +6,7 @@ import 'package:madrasa_soffa/features/attendance/presentation/providers/attenda
 import 'package:madrasa_soffa/features/classes/presentation/providers/madrasa_class_provider.dart';
 import 'package:madrasa_soffa/features/classes/domain/entities/madrasa_class.dart';
 import 'package:madrasa_soffa/features/attendance/presentation/screens/mark_attendance_screen.dart';
+import 'package:madrasa_soffa/features/attendance/presentation/screens/admin_attendance_screen.dart';
 
 class TeacherAttendanceClassesScreen extends StatefulWidget {
   const TeacherAttendanceClassesScreen({super.key});
@@ -51,21 +52,51 @@ class _TeacherAttendanceClassesScreenState
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.attendance),
+        actions: [
+          IconButton(
+            tooltip: l10n.attendanceReports,
+            icon: const Icon(Icons.assessment_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const AdminAttendanceScreen(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: Consumer2<AttendanceProvider, MadrasaClassProvider>(
         builder: (context, attendanceProvider, classProvider, child) {
-          if (attendanceProvider.isLoading || classProvider.isLoading) {
+          final bool isInitialLoading =
+              (attendanceProvider.isLoading && attendanceProvider.authorizedClassIds.isEmpty) ||
+              (classProvider.isLoading && classProvider.classes.isEmpty);
+          if (isInitialLoading) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (attendanceProvider.error != null) {
+          final errorMessage = attendanceProvider.error ?? classProvider.error;
+          if (errorMessage != null && attendanceProvider.authorizedClassIds.isEmpty) {
+            final isOfflineNoData = errorMessage == 'no-offline-data';
             return Center(
               child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Text(
-                  attendanceProvider.error!,
-                  style: const TextStyle(color: Colors.red),
-                  textAlign: TextAlign.center,
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isOfflineNoData ? Icons.cloud_off_outlined : Icons.error_outline,
+                      size: 48,
+                      color: isOfflineNoData ? Colors.orange : Colors.red,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      isOfflineNoData ? l10n.noOfflineDataAvailable : errorMessage,
+                      style: Theme.of(context).textTheme.titleMedium,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
               ),
             );

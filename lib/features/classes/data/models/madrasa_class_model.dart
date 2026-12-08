@@ -9,7 +9,9 @@ class MadrasaClassModel extends MadrasaClass {
     required super.nameAr,
     required super.sortOrder,
     super.isActive = true,
+    super.monthlyFee,
     required super.createdAt,
+    super.institutionId,
   });
 
   factory MadrasaClassModel.fromFirestore(DocumentSnapshot doc) {
@@ -21,20 +23,24 @@ class MadrasaClassModel extends MadrasaClass {
       nameAr: data['nameAr'] as String? ?? '',
       sortOrder: data['sortOrder'] as int? ?? 999,
       isActive: data['isActive'] as bool? ?? true,
+      monthlyFee: (data['monthlyFee'] as num?)?.toDouble(),
       createdAt: data['createdAt'] != null
           ? (data['createdAt'] as Timestamp).toDate()
           : DateTime.now(),
+      institutionId: data['institutionId'] as String?,
     );
   }
 
   Map<String, dynamic> toFirestore() {
-    return {
+    return <String, dynamic>{
       'nameEn': nameEn,
       'nameUr': nameUr,
       'nameAr': nameAr,
       'sortOrder': sortOrder,
       'isActive': isActive,
+      'monthlyFee': monthlyFee,
       'createdAt': Timestamp.fromDate(createdAt),
+      if (institutionId != null) 'institutionId': institutionId,
     };
   }
 
@@ -46,7 +52,9 @@ class MadrasaClassModel extends MadrasaClass {
       nameAr: entity.nameAr,
       sortOrder: entity.sortOrder,
       isActive: entity.isActive,
+      monthlyFee: entity.monthlyFee,
       createdAt: entity.createdAt,
+      institutionId: entity.institutionId,
     );
   }
 }
