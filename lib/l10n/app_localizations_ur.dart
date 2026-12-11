@@ -1948,4 +1948,9 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get amountRequired => 'براہ کرم درست غیر منفی رقم درج کریں';
+
+  @override
+  String unclassifiedLegacyPaymentsNotice(int count, String amount) {
+    return '$count غیر درجہ بند پرانی ادائیگی(اں) ($amount) — جائزہ لیں';
+  }
 }

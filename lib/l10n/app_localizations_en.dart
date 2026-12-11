@@ -1933,4 +1933,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get amountRequired => 'Please enter a valid non-negative amount';
+
+  @override
+  String unclassifiedLegacyPaymentsNotice(int count, String amount) {
+    return '$count unclassified legacy payment(s) ($amount) — Review';
+  }
 }

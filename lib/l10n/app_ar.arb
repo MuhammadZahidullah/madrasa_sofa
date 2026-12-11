@@ -633,5 +633,6 @@
   "manageClassFeeStructures": "إدارة هياكل رسوم الفصول",
   "feeStructureSavedSuccess": "تم حفظ هيكل رسوم الفصل بنجاح",
   "feeStructureUpdatedSuccess": "تم تحديث هيكل رسوم الفصل",
-  "amountRequired": "يرجى إدخال مبلغ صحيح غير سالب"
+  "amountRequired": "يرجى إدخال مبلغ صحيح غير سالب",
+  "unclassifiedLegacyPaymentsNotice": "{count} دفعة قديمة غير مصنفة ({amount}) — للمراجعة"
 }

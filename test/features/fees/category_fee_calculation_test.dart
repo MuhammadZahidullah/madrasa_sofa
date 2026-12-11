@@ -427,5 +427,59 @@ void main() {
       expect(stu1.totalFee, 3500);
       expect(stu1.categoryBalances, hasLength(3));
     });
+
+    test('identifies unclassified legacy payments without double counting or moving to other categories', () {
+      final provider = AdminFeeProvider();
+      final payments = [
+        // Legacy payment with null categoryId
+        FeePayment(
+          id: 'p_unclassified',
+          studentId: 'stu_1',
+          classId: 'cls_1',
+          amount: 500,
+          date: '2026-05-05',
+          createdAt: now,
+        ),
+        // Explicit Books payment
+        FeePayment(
+          id: 'p_books',
+          studentId: 'stu_1',
+          classId: 'cls_1',
+          amount: 200,
+          date: '2026-05-06',
+          createdAt: now,
+          categoryId: 'cat_books',
+          billingMonth: '2026-05',
+        ),
+      ];
+
+      provider.computeFees(
+        classId: 'cls_1',
+        students: [students.first],
+        feeCategories: [monthlyCat, booksCat, admissionCat],
+        feeStructures: structures,
+        allStudentOverrides: const [],
+        firestorePayments: payments,
+      );
+
+      final stu1 = provider.filteredFeeRecords.single;
+      // Unclassified legacy metadata is tracked for Admin review
+      expect(stu1.hasUnclassifiedLegacyPayments, isTrue);
+      expect(stu1.unclassifiedLegacyPaymentCount, 1);
+      expect(stu1.unclassifiedLegacyPaidAmount, 500.0);
+
+      // Legacy payment is NOT moved to Books or Admission and NOT double-counted
+      final monthly = stu1.categoryBalances.firstWhere((b) => b.categoryId == 'cat_monthly');
+      final books = stu1.categoryBalances.firstWhere((b) => b.categoryId == 'cat_books');
+      final admission = stu1.categoryBalances.firstWhere((b) => b.categoryId == 'cat_admission');
+      expect(monthly.paidAmount, 500.0);
+      expect(books.paidAmount, 200.0);
+      expect(admission.paidAmount, 0.0);
+
+      // Aggregate paid is 500 + 200 = 700 (never 1200)
+      expect(stu1.paidAmount, 700.0);
+      expect(stu1.allTimePaidAmount, 700.0);
+      expect(stu1.remainingAmount, 2800.0); // 3500 - 700
+    });
   });
 }

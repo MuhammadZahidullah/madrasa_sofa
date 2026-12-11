@@ -633,5 +633,6 @@
   "manageClassFeeStructures": "کلاس فیس ڈھانچے کا انتظام",
   "feeStructureSavedSuccess": "کلاس فیس ڈھانچہ کامیابی سے محفوظ ہو گیا",
   "feeStructureUpdatedSuccess": "کلاس فیس ڈھانچہ اپ ڈیٹ ہو گیا",
-  "amountRequired": "براہ کرم درست غیر منفی رقم درج کریں"
+  "amountRequired": "براہ کرم درست غیر منفی رقم درج کریں",
+  "unclassifiedLegacyPaymentsNotice": "{count} غیر درجہ بند پرانی ادائیگی(اں) ({amount}) — جائزہ لیں"
 }

@@ -3750,6 +3750,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please enter a valid non-negative amount'**
   String get amountRequired;
+
+  /// No description provided for @unclassifiedLegacyPaymentsNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unclassified legacy payment(s) ({amount}) — Review'**
+  String unclassifiedLegacyPaymentsNotice(int count, String amount);
 }
 
 class _AppLocalizationsDelegate

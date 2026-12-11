@@ -11,6 +11,13 @@ import 'package:madrasa_soffa/features/classes/domain/usecases/get_classes.dart'
 import 'package:madrasa_soffa/features/classes/domain/usecases/seed_classes.dart';
 import 'package:madrasa_soffa/features/classes/domain/usecases/update_class.dart';
 import 'package:madrasa_soffa/features/classes/presentation/providers/madrasa_class_provider.dart';
+import 'package:madrasa_soffa/features/fees/data/models/fee_category_model.dart';
+import 'package:madrasa_soffa/features/fees/data/models/fee_structure_model.dart';
+import 'package:madrasa_soffa/features/fees/domain/entities/fee_category.dart';
+import 'package:madrasa_soffa/features/fees/domain/entities/fee_payment.dart';
+import 'package:madrasa_soffa/features/fees/domain/entities/fee_structure.dart';
+import 'package:madrasa_soffa/features/fees/domain/entities/student_fee_override.dart';
+import 'package:madrasa_soffa/features/fees/domain/repositories/fee_repository.dart';
 import 'package:madrasa_soffa/features/fees/presentation/providers/admin_fee_provider.dart';
 import 'package:madrasa_soffa/features/fees/presentation/screens/admin_fees_screen.dart';
 import 'package:madrasa_soffa/features/students/domain/entities/student.dart';
@@ -75,6 +82,43 @@ class MockStudentRepository implements StudentRepository {
     required Student student,
     required String password,
   }) async {}
+}
+
+class _FakeFeeRepo implements FeeRepository {
+  final List<FeeCategory> categories;
+  final List<FeeStructure> structures;
+  final List<FeePayment> payments;
+
+  _FakeFeeRepo({
+    required this.categories,
+    required this.structures,
+    required this.payments,
+  });
+
+  @override
+  Future<List<FeeCategory>> getFeeCategories() async => categories;
+
+  @override
+  Future<List<FeeStructure>> getFeeStructures({String? classId}) async {
+    if (classId != null && classId.isNotEmpty) {
+      return structures.where((s) => s.classId == classId).toList();
+    }
+    return structures;
+  }
+
+  @override
+  Future<List<StudentFeeOverride>> getStudentFeeOverrides({
+    String? studentId,
+  }) async =>
+      const [];
+
+  @override
+  Future<List<FeePayment>> getPaymentsByClassId(String classId) async {
+    return payments.where((p) => p.classId == classId).toList();
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {
@@ -257,7 +301,11 @@ void main() {
 
       // Check both students appear
       expect(find.text('Muhammad Abdullah'), findsOneWidget);
+      await tester.drag(find.byType(ListView), const Offset(0, -250));
+      await tester.pumpAndSettle();
       expect(find.text('Zain Ul Abideen'), findsOneWidget);
+      await tester.drag(find.byType(ListView), const Offset(0, 250));
+      await tester.pumpAndSettle();
 
       // Enter search query
       final searchField = find.byType(TextField);
@@ -274,6 +322,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Muhammad Abdullah'), findsOneWidget);
+      await tester.drag(find.byType(ListView), const Offset(0, -250));
+      await tester.pumpAndSettle();
       expect(find.text('Zain Ul Abideen'), findsOneWidget);
     });
 
@@ -331,6 +381,169 @@ void main() {
 
       expect(find.text('Fees Management'), findsOneWidget);
       expect(find.text('Fee Overview'), findsOneWidget);
+    });
+
+    testWidgets('Student Fees tab displays labeled management actions, class status counts, and category breakdown without overflow on 320x640', (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final now = DateTime(2026, 5, 10);
+      final monthlyCat = FeeCategoryModel(
+        id: 'cat_monthly',
+        nameEn: 'Monthly Tuition',
+        nameUr: 'ماہانہ فیس',
+        nameAr: 'الرسوم الشهرية',
+        isRecurring: true,
+        isActive: true,
+        institutionId: 'inst_1',
+        createdAt: now,
+      );
+      final booksCat = FeeCategoryModel(
+        id: 'cat_books',
+        nameEn: 'Books',
+        nameUr: 'کتب',
+        nameAr: 'الكتب',
+        isRecurring: false,
+        isActive: true,
+        institutionId: 'inst_1',
+        createdAt: now,
+      );
+      final structures = [
+        FeeStructureModel(
+          id: 'class_1_cat_monthly',
+          institutionId: 'inst_1',
+          classId: 'class_1',
+          categoryId: 'cat_monthly',
+          amount: 1000,
+          isActive: true,
+          createdAt: now,
+          updatedAt: now,
+        ),
+        FeeStructureModel(
+          id: 'class_1_cat_books',
+          institutionId: 'inst_1',
+          classId: 'class_1',
+          categoryId: 'cat_books',
+          amount: 500,
+          isActive: true,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      ];
+
+      final fakeRepo = _FakeFeeRepo(
+        categories: [monthlyCat, booksCat],
+        structures: structures,
+        payments: [
+          FeePayment(
+            id: 'p1',
+            studentId: '1',
+            classId: 'class_1',
+            amount: 1000,
+            date: '2026-05-05',
+            createdAt: now,
+            categoryId: 'cat_monthly',
+            billingMonth: '2026-05',
+          ),
+        ],
+      );
+      final customProvider = AdminFeeProvider(feeRepository: fakeRepo);
+
+      await tester.pumpWidget(
+        createTestWidget(customAdminFeeProvider: customProvider),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Student Fees'));
+      await tester.pumpAndSettle();
+
+      // Clearly labeled management actions
+      expect(find.byKey(const ValueKey('manage_fee_categories_btn')), findsOneWidget);
+      expect(find.text('Manage Fee Categories'), findsOneWidget);
+      expect(find.byKey(const ValueKey('manage_class_structures_btn')), findsOneWidget);
+      expect(find.text('Manage Class Fee Structures'), findsOneWidget);
+
+      // Compact class-level summary counts (0 Paid, 1 Partial, 1 Unpaid)
+      expect(find.text('Paid: 0'), findsOneWidget);
+      expect(find.text('Partial: 1'), findsOneWidget);
+      expect(find.text('Unpaid: 1'), findsOneWidget);
+
+      // Visible category-wise breakdown on student cards
+      expect(find.textContaining('Monthly Tuition'), findsWidgets);
+      expect(find.textContaining('Books'), findsWidgets);
+      expect(find.text('Paid'), findsWidgets);
+      expect(find.text('Unpaid'), findsWidgets);
+    });
+
+    testWidgets('Student Fees tab renders category breakdown and unclassified legacy notice in Arabic RTL on narrow 320x640 screen without overflow', (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final now = DateTime(2026, 5, 10);
+      final monthlyCat = FeeCategoryModel(
+        id: 'cat_monthly',
+        nameEn: 'Monthly Tuition',
+        nameUr: 'ماہانہ فیس',
+        nameAr: 'الرسوم الشهرية',
+        isRecurring: true,
+        isActive: true,
+        institutionId: 'inst_1',
+        createdAt: now,
+      );
+      final structures = [
+        FeeStructureModel(
+          id: 'class_1_cat_monthly',
+          institutionId: 'inst_1',
+          classId: 'class_1',
+          categoryId: 'cat_monthly',
+          amount: 1200,
+          isActive: true,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      ];
+      final fakeRepo = _FakeFeeRepo(
+        categories: [monthlyCat],
+        structures: structures,
+        payments: [
+          FeePayment(
+            id: 'p_legacy',
+            studentId: '1',
+            classId: 'class_1',
+            amount: 600,
+            date: '2026-05-05',
+            createdAt: now,
+          ),
+        ],
+      );
+      final customProvider = AdminFeeProvider(feeRepository: fakeRepo);
+
+      await tester.pumpWidget(
+        createTestWidget(
+          locale: const Locale('ar'),
+          customAdminFeeProvider: customProvider,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Switch to Student Fees tab in Arabic
+      await tester.tap(find.text('رسوم الطلاب'));
+      await tester.pumpAndSettle();
+
+      expect(
+        Directionality.of(tester.element(find.byType(AdminFeesScreen))),
+        TextDirection.rtl,
+      );
+      expect(find.textContaining('الرسوم الشهرية'), findsWidgets);
+      expect(find.byKey(const Key('unclassified_legacy_notice_1')), findsOneWidget);
     });
   });
 }

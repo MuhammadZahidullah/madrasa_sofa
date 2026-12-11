@@ -740,6 +740,17 @@
   "manageClassFeeStructures": "Manage Class Fee Structures",
   "feeStructureSavedSuccess": "Class fee structure saved successfully",
   "feeStructureUpdatedSuccess": "Class fee structure updated",
-  "amountRequired": "Please enter a valid non-negative amount"
+  "amountRequired": "Please enter a valid non-negative amount",
+  "unclassifiedLegacyPaymentsNotice": "{count} unclassified legacy payment(s) ({amount}) — Review",
+  "@unclassifiedLegacyPaymentsNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }
 

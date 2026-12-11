@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -13,10 +14,13 @@ import 'package:madrasa_soffa/features/classes/domain/usecases/get_classes.dart'
 import 'package:madrasa_soffa/features/classes/domain/usecases/seed_classes.dart';
 import 'package:madrasa_soffa/features/classes/domain/usecases/update_class.dart';
 import 'package:madrasa_soffa/features/classes/presentation/providers/madrasa_class_provider.dart';
+import 'package:madrasa_soffa/features/fees/data/datasources/fee_remote_data_source.dart';
 import 'package:madrasa_soffa/features/fees/data/models/fee_category_model.dart';
 import 'package:madrasa_soffa/features/fees/data/models/fee_structure_model.dart';
+import 'package:madrasa_soffa/features/fees/data/repositories/fee_repository_impl.dart';
 import 'package:madrasa_soffa/features/fees/domain/entities/fee_category.dart';
 import 'package:madrasa_soffa/features/fees/domain/entities/fee_payment.dart';
+import 'package:madrasa_soffa/features/fees/domain/entities/fee_record.dart';
 import 'package:madrasa_soffa/features/fees/domain/entities/fee_structure.dart';
 import 'package:madrasa_soffa/features/fees/domain/entities/student_fee_override.dart';
 import 'package:madrasa_soffa/features/fees/domain/repositories/fee_repository.dart';
@@ -430,5 +434,309 @@ void main() {
       expect(repo.payments.last.billingMonth, isNotEmpty);
       expect(repo.payments.last.amount, 150);
     });
+
+    test('FeeRemoteDataSourceImpl preserves categoryId & billingMonth across Monthly Tuition (1200), Exam Fee (1000), and Uniform (5000)', () async {
+      final collections = <String, Map<String, Map<String, dynamic>>>{
+        'feeCategories': {
+          'cat_monthly': {
+            'nameEn': 'Monthly Tuition',
+            'nameUr': 'ماہانہ فیس',
+            'nameAr': 'الرسوم الشهرية',
+            'isRecurring': true,
+            'isActive': true,
+            'institutionId': 'inst_1',
+            'createdAt': Timestamp.fromDate(now),
+          },
+          'cat_exam': {
+            'nameEn': 'Exam Fee',
+            'nameUr': 'امتحانی فیس',
+            'nameAr': 'رسوم الامتحان',
+            'isRecurring': false,
+            'isActive': true,
+            'institutionId': 'inst_1',
+            'createdAt': Timestamp.fromDate(now),
+          },
+          'cat_uniform': {
+            'nameEn': 'Uniform',
+            'nameUr': 'یونیفارم',
+            'nameAr': 'الزي المدرسي',
+            'isRecurring': false,
+            'isActive': true,
+            'institutionId': 'inst_1',
+            'createdAt': Timestamp.fromDate(now),
+          },
+        },
+        'feeStructures': {
+          'cls_1_cat_monthly': {
+            'institutionId': 'inst_1',
+            'classId': 'cls_1',
+            'categoryId': 'cat_monthly',
+            'amount': 1200.0,
+            'isActive': true,
+            'createdAt': Timestamp.fromDate(now),
+            'updatedAt': Timestamp.fromDate(now),
+          },
+          'cls_1_cat_exam': {
+            'institutionId': 'inst_1',
+            'classId': 'cls_1',
+            'categoryId': 'cat_exam',
+            'amount': 1000.0,
+            'isActive': true,
+            'createdAt': Timestamp.fromDate(now),
+            'updatedAt': Timestamp.fromDate(now),
+          },
+          'cls_1_cat_uniform': {
+            'institutionId': 'inst_1',
+            'classId': 'cls_1',
+            'categoryId': 'cat_uniform',
+            'amount': 5000.0,
+            'isActive': true,
+            'createdAt': Timestamp.fromDate(now),
+            'updatedAt': Timestamp.fromDate(now),
+          },
+        },
+        'studentFeeOverrides': {},
+        'feePayments': {},
+      };
+
+      final firestore = _FakePaymentFirestore(collections);
+      final dataSource = FeeRemoteDataSourceImpl(
+        firestore: firestore,
+        institutionIdResolver: () => 'inst_1',
+      );
+      final repository = FeeRepositoryImpl(remoteDataSource: dataSource);
+      final provider = AdminFeeProvider(feeRepository: repository);
+
+      await provider.fetchClassPayments(classId: 'cls_1', students: students);
+
+      // Record separate payments for Monthly Tuition (1200), Exam Fee (1000), Uniform (3500)
+      expect(
+        await provider.recordPayment(
+          FeePayment(
+            id: '',
+            studentId: 'stu_1',
+            classId: 'cls_1',
+            amount: 1200,
+            date: '2026-05-05',
+            createdAt: now,
+            categoryId: 'cat_monthly',
+            billingMonth: '2026-05',
+          ),
+        ),
+        isTrue,
+      );
+      expect(
+        await provider.recordPayment(
+          FeePayment(
+            id: '',
+            studentId: 'stu_1',
+            classId: 'cls_1',
+            amount: 1000,
+            date: '2026-04-20',
+            createdAt: now,
+            categoryId: 'cat_exam',
+            billingMonth: '2026-04',
+          ),
+        ),
+        isTrue,
+      );
+      expect(
+        await provider.recordPayment(
+          FeePayment(
+            id: '',
+            studentId: 'stu_1',
+            classId: 'cls_1',
+            amount: 3500,
+            date: '2026-04-22',
+            createdAt: now,
+            categoryId: 'cat_uniform',
+            billingMonth: '2026-04',
+          ),
+        ),
+        isTrue,
+      );
+
+      // Reload fresh from simulated Firestore to verify serialization/deserialization
+      final freshProvider = AdminFeeProvider(feeRepository: repository);
+      await freshProvider.fetchClassPayments(classId: 'cls_1', students: students);
+      freshProvider.setMonthYear(2026, 5);
+
+      final record = freshProvider.filteredFeeRecords.single;
+      expect(record.totalFee, 7200.0); // 1200 + 1000 + 5000
+      expect(record.paidAmount, 5700.0); // 1200 + 1000 + 3500
+      expect(record.remainingAmount, 1500.0); // 0 + 0 + 1500
+      expect(record.status, StudentFeeStatus.partial);
+
+      final monthly = record.categoryBalances.firstWhere((b) => b.categoryId == 'cat_monthly');
+      expect(monthly.effectiveFee, 1200.0);
+      expect(monthly.paidAmount, 1200.0);
+      expect(monthly.remainingAmount, 0.0);
+      expect(monthly.status, StudentFeeStatus.paid);
+
+      final exam = record.categoryBalances.firstWhere((b) => b.categoryId == 'cat_exam');
+      expect(exam.effectiveFee, 1000.0);
+      expect(exam.paidAmount, 1000.0);
+      expect(exam.remainingAmount, 0.0);
+      expect(exam.status, StudentFeeStatus.paid);
+
+      final uniform = record.categoryBalances.firstWhere((b) => b.categoryId == 'cat_uniform');
+      expect(uniform.effectiveFee, 5000.0);
+      expect(uniform.paidAmount, 3500.0);
+      expect(uniform.remainingAmount, 1500.0);
+      expect(uniform.status, StudentFeeStatus.partial);
+
+      // Monthly helper must NOT include Exam/Uniform payments
+      expect(
+        freshProvider.getMonthlyPaidAmount('stu_1', '2026-04'),
+        0.0,
+      );
+      expect(
+        freshProvider.getMonthlyPaidAmount('stu_1', '2026-05'),
+        1200.0,
+      );
+
+      // Switching to June resets recurring Monthly Tuition while retaining one-time Exam & Uniform
+      freshProvider.setMonthYear(2026, 6);
+      final juneRecord = freshProvider.filteredFeeRecords.single;
+      final juneMonthly = juneRecord.categoryBalances.firstWhere((b) => b.categoryId == 'cat_monthly');
+      final juneUniform = juneRecord.categoryBalances.firstWhere((b) => b.categoryId == 'cat_uniform');
+      expect(juneMonthly.paidAmount, 0.0);
+      expect(juneMonthly.remainingAmount, 1200.0);
+      expect(juneUniform.paidAmount, 3500.0);
+      expect(juneUniform.remainingAmount, 1500.0);
+      expect(juneRecord.paidAmount, 4500.0); // 0 + 1000 + 3500
+      expect(juneRecord.remainingAmount, 2700.0); // 1200 + 0 + 1500
+    });
   });
+}
+
+// ignore: subtype_of_sealed_class
+class _FakePaymentFirestore implements FirebaseFirestore {
+  final Map<String, Map<String, Map<String, dynamic>>> collections;
+  int _autoId = 0;
+
+  _FakePaymentFirestore(this.collections);
+
+  @override
+  CollectionReference<Map<String, dynamic>> collection(String collectionPath) {
+    final store = collections.putIfAbsent(collectionPath, () => {});
+    return _FakeCollectionRef(store, () => 'doc_${++_autoId}');
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+// ignore: subtype_of_sealed_class
+class _FakeCollectionRef extends _FakeQuery
+    implements CollectionReference<Map<String, dynamic>> {
+  final String Function() _nextId;
+
+  _FakeCollectionRef(super.store, this._nextId);
+
+  @override
+  Future<DocumentReference<Map<String, dynamic>>> add(
+    Map<String, dynamic> data,
+  ) async {
+    final id = _nextId();
+    store[id] = Map<String, dynamic>.from(data);
+    return _FakeDocRef(store, id);
+  }
+
+  @override
+  DocumentReference<Map<String, dynamic>> doc([String? path]) {
+    return _FakeDocRef(store, path ?? _nextId());
+  }
+}
+
+// ignore: subtype_of_sealed_class
+class _FakeQuery implements Query<Map<String, dynamic>> {
+  final Map<String, Map<String, dynamic>> store;
+  final Map<String, dynamic> filters;
+
+  _FakeQuery(this.store, [this.filters = const {}]);
+
+  @override
+  Query<Map<String, dynamic>> where(
+    Object field, {
+    Object? isEqualTo,
+    Object? isNotEqualTo,
+    Object? isLessThan,
+    Object? isLessThanOrEqualTo,
+    Object? isGreaterThan,
+    Object? isGreaterThanOrEqualTo,
+    Object? arrayContains,
+    Iterable<Object?>? arrayContainsAny,
+    Iterable<Object?>? whereIn,
+    Iterable<Object?>? whereNotIn,
+    bool? isNull,
+  }) {
+    return _FakeQuery(store, {...filters, field.toString(): isEqualTo});
+  }
+
+  @override
+  Future<QuerySnapshot<Map<String, dynamic>>> get([GetOptions? options]) async {
+    final docs = store.entries
+        .where((e) => filters.entries.every((f) => e.value[f.key] == f.value))
+        .map((e) => _FakeQueryDocSnapshot(e.key, e.value))
+        .toList();
+    return _FakeQuerySnapshot(docs);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+// ignore: subtype_of_sealed_class
+class _FakeDocRef implements DocumentReference<Map<String, dynamic>> {
+  final Map<String, Map<String, dynamic>> store;
+  @override
+  final String id;
+
+  _FakeDocRef(this.store, this.id);
+
+  @override
+  Future<DocumentSnapshot<Map<String, dynamic>>> get([
+    GetOptions? options,
+  ]) async {
+    return _FakeQueryDocSnapshot(id, store[id] ?? {});
+  }
+
+  @override
+  Future<void> set(Map<String, dynamic> data, [SetOptions? options]) async {
+    store[id] = Map<String, dynamic>.from(data);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+// ignore: subtype_of_sealed_class
+class _FakeQuerySnapshot implements QuerySnapshot<Map<String, dynamic>> {
+  @override
+  final List<QueryDocumentSnapshot<Map<String, dynamic>>> docs;
+
+  _FakeQuerySnapshot(this.docs);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+// ignore: subtype_of_sealed_class
+class _FakeQueryDocSnapshot
+    implements QueryDocumentSnapshot<Map<String, dynamic>> {
+  @override
+  final String id;
+  final Map<String, dynamic> _data;
+
+  _FakeQueryDocSnapshot(this.id, this._data);
+
+  @override
+  bool get exists => _data.isNotEmpty;
+
+  @override
+  Map<String, dynamic> data() => _data;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

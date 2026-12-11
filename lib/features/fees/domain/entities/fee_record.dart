@@ -54,8 +54,11 @@ class StudentFeeRecord {
   final List<FeePaymentItem> payments;
   final List<CategoryFeeBalance> categoryBalances;
   final double? customMonthlyFee;
+  final double unclassifiedLegacyPaidAmount;
+  final int unclassifiedLegacyPaymentCount;
 
   bool get hasCustomFee => customMonthlyFee != null;
+  bool get hasUnclassifiedLegacyPayments => unclassifiedLegacyPaymentCount > 0;
 
   const StudentFeeRecord({
     required this.studentId,
@@ -72,6 +75,8 @@ class StudentFeeRecord {
     this.payments = const [],
     this.categoryBalances = const [],
     this.customMonthlyFee,
+    this.unclassifiedLegacyPaidAmount = 0.0,
+    this.unclassifiedLegacyPaymentCount = 0,
   });
 }
 

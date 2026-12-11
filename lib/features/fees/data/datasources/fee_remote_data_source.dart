@@ -95,6 +95,8 @@ class FeeRemoteDataSourceImpl implements FeeRemoteDataSource {
       createdAt: payment.createdAt,
       recordedBy: payment.recordedBy,
       institutionId: instId,
+      categoryId: payment.categoryId,
+      billingMonth: payment.billingMonth,
     );
 
     if (paymentWithTenant.id.isNotEmpty) {

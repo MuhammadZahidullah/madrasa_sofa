@@ -984,14 +984,93 @@ class _AdminFeesScreenState extends State<AdminFeesScreen>
     AdminFeeProvider provider,
   ) {
     final l10n = AppLocalizations.of(context)!;
+    final classProvider = Provider.of<MadrasaClassProvider>(context);
+    final activeClasses =
+        classProvider.classes.where((c) => c.isActive).toList();
     final records = provider.filteredFeeRecords;
+    final summary = provider.classSummary;
 
     if (provider.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    return Column(
+    final headerSection = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Clearly labeled category & structure management actions + compact class summary
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    key: const ValueKey('manage_fee_categories_btn'),
+                    onPressed: () => _showManageFeeCategoriesSheet(context),
+                    icon: const Icon(Icons.category_outlined, size: 16),
+                    label: Text(
+                      l10n.manageFeeCategories,
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    key: const ValueKey('manage_class_structures_btn'),
+                    onPressed: activeClasses.isEmpty
+                        ? null
+                        : () => _showManageClassFeeStructuresSheet(context),
+                    icon: const Icon(Icons.account_balance_outlined, size: 16),
+                    label: Text(
+                      l10n.manageClassFeeStructures,
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                ],
+              ),
+              if (summary != null) ...[
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    _buildCompactStatusCountPill(
+                      label: l10n.paid,
+                      count: summary.paidStudentsCount,
+                      color: Colors.green,
+                    ),
+                    const SizedBox(width: 6),
+                    _buildCompactStatusCountPill(
+                      label: l10n.partial,
+                      count: summary.partialStudentsCount,
+                      color: Colors.orange,
+                    ),
+                    const SizedBox(width: 6),
+                    _buildCompactStatusCountPill(
+                      label: l10n.unpaid,
+                      count: summary.unpaidStudentsCount,
+                      color: Colors.redAccent,
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+
         // Search and filter row
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -1066,38 +1145,125 @@ class _AdminFeesScreenState extends State<AdminFeesScreen>
             ],
           ),
         ),
-
-        // Students list
-        Expanded(
-          child: records.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      _searchController.text.isNotEmpty
-                          ? l10n.noStudentsMatchingFeeSearch
-                          : l10n.noStudentsInClass,
-                      style: const TextStyle(color: Colors.grey, fontSize: 16),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                  itemCount: records.length,
-                  itemBuilder: (context, index) {
-                    final record = records[index];
-                    return _buildStudentFeeCard(context, record);
-                  },
-                ),
-        ),
       ],
     );
+
+    if (records.isEmpty) {
+      return ListView(
+        padding: const EdgeInsets.only(bottom: 96),
+        children: [
+          headerSection,
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                _searchController.text.isNotEmpty
+                    ? l10n.noStudentsMatchingFeeSearch
+                    : l10n.noStudentsInClass,
+                style: const TextStyle(color: Colors.grey, fontSize: 16),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.only(bottom: 96),
+      itemCount: records.length + 1,
+      itemBuilder: (context, index) {
+        if (index == 0) return headerSection;
+        final record = records[index - 1];
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: _buildStudentFeeCard(context, record),
+        );
+      },
+    );
+  }
+
+  Widget _buildCompactStatusCountPill({
+    required String label,
+    required int count,
+    required Color color,
+  }) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: color.withValues(alpha: 0.25)),
+        ),
+        child: Text(
+          '$label: $count',
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: color,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCardAmountRow({
+    required String label,
+    required String value,
+    required Color valueColor,
+    required bool isDark,
+    bool isBold = false,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                color: isDark ? Colors.grey[400] : Colors.grey[700],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
+              color: valueColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _resolveBalanceCategoryName(
+    BuildContext context,
+    CategoryFeeBalance balance,
+    List<FeeCategory> categories,
+  ) {
+    for (final cat in categories) {
+      if (cat.id == balance.categoryId) {
+        return _getLocalizedCategoryName(context, cat);
+      }
+    }
+    return balance.categoryName;
   }
 
   Widget _buildStudentFeeCard(BuildContext context, StudentFeeRecord record) {
     final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final adminFeeProvider =
+        Provider.of<AdminFeeProvider>(context, listen: false);
     final statusColor = _getStatusColor(record.status);
     final statusText = _getStatusText(context, record.status);
 
@@ -1197,59 +1363,186 @@ class _AdminFeesScreenState extends State<AdminFeesScreen>
               const SizedBox(height: 10),
               const Divider(height: 1),
               const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    l10n.paidAmount,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: isDark ? Colors.grey[400] : Colors.grey[600],
-                    ),
-                  ),
-                  Text(
-                    l10n.currencyFormat(
-                      record.paidAmount % 1 == 0
-                          ? record.paidAmount.toInt().toString()
-                          : record.paidAmount.toStringAsFixed(0),
-                    ),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.green,
-                    ),
-                  ),
-                ],
+              _buildCardAmountRow(
+                label: l10n.totalFees,
+                value: record.totalFee != null
+                    ? l10n.currencyFormat(_formatAmount(record.totalFee!))
+                    : l10n.feeNotSet,
+                valueColor: isDark ? Colors.white : Colors.black87,
+                isDark: isDark,
+                isBold: true,
               ),
-              const SizedBox(height: 4),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    l10n.remainingAmount,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: isDark ? Colors.grey[400] : Colors.grey[600],
-                    ),
-                  ),
-                  Text(
-                    record.totalFee != null
-                        ? l10n.currencyFormat(
-                            record.remainingAmount % 1 == 0
-                                ? record.remainingAmount.toInt().toString()
-                                : record.remainingAmount.toStringAsFixed(0),
-                          )
-                        : l10n.feeNotSet,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                      color: (record.totalFee != null && record.remainingAmount > 0)
-                          ? Colors.redAccent
-                          : Colors.grey,
-                    ),
-                  ),
-                ],
+              _buildCardAmountRow(
+                label: l10n.paidAmount,
+                value: l10n.currencyFormat(_formatAmount(record.paidAmount)),
+                valueColor: Colors.green,
+                isDark: isDark,
+                isBold: true,
               ),
+              _buildCardAmountRow(
+                label: l10n.remainingAmount,
+                value: record.totalFee != null
+                    ? l10n.currencyFormat(_formatAmount(record.remainingAmount))
+                    : l10n.feeNotSet,
+                valueColor:
+                    (record.totalFee != null && record.remainingAmount > 0)
+                        ? Colors.redAccent
+                        : Colors.green,
+                isDark: isDark,
+                isBold: true,
+              ),
+              if (record.categoryBalances.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.04)
+                        : Colors.grey.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Column(
+                    children: [
+                      for (int i = 0; i < record.categoryBalances.length; i++) ...[
+                        if (i > 0) const Divider(height: 14),
+                        Builder(
+                          builder: (context) {
+                            final balance = record.categoryBalances[i];
+                            final catStatusColor =
+                                _getStatusColor(balance.status);
+                            final catStatusText =
+                                _getStatusText(context, balance.status);
+                            final catName = _resolveBalanceCategoryName(
+                              context,
+                              balance,
+                              adminFeeProvider.feeCategories,
+                            );
+                            final typeLabel = balance.isRecurring
+                                ? l10n.recurringMonthly
+                                : l10n.oneTimeFee;
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        '$catName • $typeLabel',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: catStatusColor.withValues(
+                                          alpha: 0.12,
+                                        ),
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Text(
+                                        catStatusText,
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.bold,
+                                          color: catStatusColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                _buildCardAmountRow(
+                                  label: l10n.totalFees,
+                                  value: balance.effectiveFee != null
+                                      ? l10n.currencyFormat(
+                                          _formatAmount(balance.effectiveFee!),
+                                        )
+                                      : l10n.feeNotSet,
+                                  valueColor:
+                                      isDark ? Colors.white70 : Colors.black87,
+                                  isDark: isDark,
+                                ),
+                                _buildCardAmountRow(
+                                  label: l10n.paidAmount,
+                                  value: l10n.currencyFormat(
+                                    _formatAmount(balance.paidAmount),
+                                  ),
+                                  valueColor: Colors.green,
+                                  isDark: isDark,
+                                ),
+                                _buildCardAmountRow(
+                                  label: l10n.remainingAmount,
+                                  value: balance.effectiveFee != null
+                                      ? l10n.currencyFormat(
+                                          _formatAmount(balance.remainingAmount),
+                                        )
+                                      : l10n.feeNotSet,
+                                  valueColor: (balance.effectiveFee != null &&
+                                          balance.remainingAmount > 0)
+                                      ? Colors.redAccent
+                                      : Colors.green,
+                                  isDark: isDark,
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+              if (record.hasUnclassifiedLegacyPayments) ...[
+                const SizedBox(height: 8),
+                Container(
+                  key: Key('unclassified_legacy_notice_${record.studentId}'),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.amber.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                    border:
+                        Border.all(color: Colors.amber.withValues(alpha: 0.4)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.info_outline,
+                        size: 15,
+                        color: Colors.amber,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          l10n.unclassifiedLegacyPaymentsNotice(
+                            record.unclassifiedLegacyPaymentCount,
+                            l10n.currencyFormat(
+                              _formatAmount(
+                                record.unclassifiedLegacyPaidAmount,
+                              ),
+                            ),
+                          ),
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: isDark
+                                ? Colors.amber[200]
+                                : Colors.amber[900],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 6),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,

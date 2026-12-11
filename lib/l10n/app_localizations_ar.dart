@@ -1916,4 +1916,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get amountRequired => 'يرجى إدخال مبلغ صحيح غير سالب';
+
+  @override
+  String unclassifiedLegacyPaymentsNotice(int count, String amount) {
+    return '$count دفعة قديمة غير مصنفة ($amount) — للمراجعة';
+  }
 }

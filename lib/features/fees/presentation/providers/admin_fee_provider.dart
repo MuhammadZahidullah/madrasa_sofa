@@ -361,6 +361,8 @@ class AdminFeeProvider with ChangeNotifier {
         List<FeePaymentItem> studentPayments = [];
         double monthlyPaidAmount = 0.0;
         double allTimeStudentPaid = 0.0;
+        double unclassifiedLegacyPaid = 0.0;
+        int unclassifiedLegacyCount = 0;
         final Map<String, double> monthlyPaidByCategory = {};
         final Map<String, double> allTimePaidByCategory = {};
 
@@ -371,6 +373,8 @@ class AdminFeeProvider with ChangeNotifier {
               allTimeStudentPaid += payment.amount;
               final paymentMonth = _resolvePaymentMonth(payment);
               final matchesMonth = paymentMonth == monthPrefix;
+              final hasExplicitCategory = payment.categoryId != null &&
+                  payment.categoryId!.trim().isNotEmpty;
               final paymentCategoryId =
                   _resolvePaymentCategoryId(payment, monthlyCategoryId);
 
@@ -384,6 +388,10 @@ class AdminFeeProvider with ChangeNotifier {
                         payment.amount;
               }
               if (_isAllTime || matchesMonth) {
+                if (!hasExplicitCategory) {
+                  unclassifiedLegacyPaid += payment.amount;
+                  unclassifiedLegacyCount++;
+                }
                 studentPayments.add(
                   FeePaymentItem(
                     id: payment.id,
@@ -579,6 +587,8 @@ class AdminFeeProvider with ChangeNotifier {
             payments: studentPayments,
             categoryBalances: categoryBalances,
             customMonthlyFee: student.customMonthlyFee,
+            unclassifiedLegacyPaidAmount: _round2(unclassifiedLegacyPaid),
+            unclassifiedLegacyPaymentCount: unclassifiedLegacyCount,
           ),
         );
       }
@@ -969,11 +979,15 @@ class AdminFeeProvider with ChangeNotifier {
     List<FeePayment>? overrideFirestorePayments,
   }) {
     double sum = 0.0;
+    final monthlyCategory = _resolveMonthlyTuitionCategory(_feeCategories);
+    final monthlyCategoryId = monthlyCategory?.id ?? legacyMonthlyCategoryId;
     final firestoreList = overrideFirestorePayments ?? _cachedFirestorePayments;
     if (firestoreList != null) {
       for (final payment in firestoreList) {
         if (payment.studentId == studentId &&
             (excludePaymentId == null || payment.id != excludePaymentId) &&
+            _resolvePaymentCategoryId(payment, monthlyCategoryId) ==
+                monthlyCategoryId &&
             _resolvePaymentMonth(payment) == billingMonth) {
           sum += payment.amount;
         }
