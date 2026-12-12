@@ -1,17 +1,14 @@
 import '../repositories/teacher_repository.dart';
-import '../../../teaching_assignments/domain/repositories/teaching_assignment_repository.dart';
 
+/// Soft-deletes a teacher: the account is deactivated on the server, which
+/// also disables the teacher's class access and login. Teaching assignments
+/// and all history are kept so the teacher can be reactivated later.
 class DeleteTeacher {
   final TeacherRepository teacherRepository;
-  final TeachingAssignmentRepository assignmentRepository;
 
-  DeleteTeacher(this.teacherRepository, this.assignmentRepository);
+  DeleteTeacher(this.teacherRepository);
 
   Future<void> execute(String id) async {
-    // 1. Delete all teaching assignments for this teacher
-    await assignmentRepository.deleteAssignmentsByTeacher(id);
-    
-    // 2. Delete the teacher profile
     await teacherRepository.deleteTeacher(id);
   }
 }

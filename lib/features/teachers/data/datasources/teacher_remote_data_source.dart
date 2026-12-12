@@ -6,6 +6,8 @@ import '../models/teacher_model.dart';
 import 'package:madrasa_soffa/features/teaching_assignments/data/models/teaching_assignment_model.dart';
 import 'package:madrasa_soffa/features/teaching_assignments/data/models/teacher_class_access_model.dart';
 import 'package:madrasa_soffa/features/auth/data/models/app_user_model.dart';
+import 'package:madrasa_soffa/features/auth/data/datasources/account_management_remote_data_source.dart';
+import 'package:madrasa_soffa/features/auth/domain/repositories/account_management_repository.dart';
 
 typedef SecondaryAuthCreator = Future<FirebaseAuth> Function(String appName);
 
@@ -14,6 +16,9 @@ abstract class TeacherRemoteDataSource {
   Future<TeacherModel?> getTeacherById(String id);
   Future<void> addTeacher(TeacherModel teacher);
   Future<void> updateTeacher(TeacherModel teacher);
+
+  /// Soft delete: deactivates the teacher account on the server. The profile,
+  /// assignments and all history are kept so the account can be reactivated.
   Future<void> deleteTeacher(String id);
   Future<void> createTeacherWithAccount({
     required TeacherModel teacher,
@@ -27,12 +32,15 @@ class TeacherRemoteDataSourceImpl implements TeacherRemoteDataSource {
   final FirebaseFirestore firestore;
   final SecondaryAuthCreator? secondaryAuthCreator;
   final String? Function()? institutionIdResolver;
+  final AccountManagementRemoteDataSource accountManagement;
 
   TeacherRemoteDataSourceImpl({
     required this.firestore,
     this.secondaryAuthCreator,
     this.institutionIdResolver,
-  });
+    AccountManagementRemoteDataSource? accountManagement,
+  }) : accountManagement =
+           accountManagement ?? AccountManagementRemoteDataSourceImpl();
 
   String _requireInstitutionId() {
     final id = institutionIdResolver != null ? institutionIdResolver!() : null;
@@ -159,23 +167,21 @@ class TeacherRemoteDataSourceImpl implements TeacherRemoteDataSource {
       email: teacher.email,
       institutionId: instId,
     );
-    await docRef.update(teacherWithTenant.toFirestore());
+    // Account status is changed only through the setAccountStatus Cloud
+    // Function, which keeps teachers/, users/ and Firebase Auth in sync.
+    final updateData = teacherWithTenant.toFirestore()..remove('isActive');
+    await docRef.update(updateData);
   }
 
   @override
   Future<void> deleteTeacher(String id) async {
-    final instId = _requireInstitutionId();
-    final docRef = firestore.collection('teachers').doc(id);
-    final doc = await docRef.get();
-    if (!doc.exists) {
-      return;
-    }
-    final existingData = doc.data() as Map<String, dynamic>? ?? {};
-    final docInstitutionId = existingData['institutionId'] as String?;
-    if (docInstitutionId != instId) {
-      throw StateError('Cannot delete teacher belonging to another institution');
-    }
-    await docRef.delete();
+    _requireInstitutionId();
+    // The server verifies the caller is an Admin of the teacher's institution.
+    await accountManagement.setAccountStatus(
+      type: ManagedAccountType.teacher,
+      id: id,
+      isActive: false,
+    );
   }
 
   Future<FirebaseAuth> _defaultSecondaryAuthCreator(String appName) async {

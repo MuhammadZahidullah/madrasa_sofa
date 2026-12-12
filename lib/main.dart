@@ -24,6 +24,10 @@ import 'package:madrasa_soffa/features/auth/domain/usecases/logout_user.dart';
 import 'package:madrasa_soffa/features/auth/domain/usecases/get_current_user.dart';
 import 'package:madrasa_soffa/features/auth/domain/usecases/change_password.dart';
 import 'package:madrasa_soffa/features/auth/presentation/providers/auth_provider.dart';
+import 'package:madrasa_soffa/features/auth/data/datasources/account_management_remote_data_source.dart';
+import 'package:madrasa_soffa/features/auth/data/repositories/account_management_repository_impl.dart';
+import 'package:madrasa_soffa/features/auth/domain/usecases/set_account_active_status.dart';
+import 'package:madrasa_soffa/features/auth/domain/usecases/permanently_delete_account.dart';
 import 'package:madrasa_soffa/features/auth/presentation/screens/auth_wrapper.dart';
 import 'package:madrasa_soffa/features/students/data/datasources/student_remote_data_source.dart';
 import 'package:madrasa_soffa/features/students/data/repositories/student_repository_impl.dart';
@@ -219,9 +223,14 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) {
             final authProvider = context.read<AuthProvider>();
+            final accountDataSource = AccountManagementRemoteDataSourceImpl();
+            final accountRepository = AccountManagementRepositoryImpl(
+              remoteDataSource: accountDataSource,
+            );
             final remoteDataSource = StudentRemoteDataSourceImpl(
               firestore: FirebaseFirestore.instance,
               institutionIdResolver: () => authProvider.currentInstitutionId,
+              accountManagement: accountDataSource,
             );
             final studentRepository = StudentRepositoryImpl(
               remoteDataSource: remoteDataSource,
@@ -235,6 +244,8 @@ class MyApp extends StatelessWidget {
               createStudentWithAccount: CreateStudentWithAccount(studentRepository),
               getPendingStudents: GetPendingStudents(studentRepository),
               approveStudentAccount: ApproveStudentAccount(studentRepository),
+              setAccountActiveStatus: SetAccountActiveStatus(accountRepository),
+              permanentlyDeleteAccount: PermanentlyDeleteAccount(accountRepository),
             );
           },
         ),
@@ -259,28 +270,29 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) {
             final authProvider = context.read<AuthProvider>();
+            final accountDataSource = AccountManagementRemoteDataSourceImpl();
+            final accountRepository = AccountManagementRepositoryImpl(
+              remoteDataSource: accountDataSource,
+            );
             final remoteDataSource = TeacherRemoteDataSourceImpl(
               firestore: FirebaseFirestore.instance,
               institutionIdResolver: () => authProvider.currentInstitutionId,
+              accountManagement: accountDataSource,
             );
             final teacherRepository = TeacherRepositoryImpl(
               remoteDataSource: remoteDataSource,
             );
-            
-            final assignmentRemoteDataSource = TeachingAssignmentRemoteDataSourceImpl(
-              firestore: FirebaseFirestore.instance,
-              institutionIdResolver: () => authProvider.currentInstitutionId,
-            );
-            final assignmentRepository = TeachingAssignmentRepositoryImpl(
-              remoteDataSource: assignmentRemoteDataSource,
-            );
-            
+
             return TeacherProvider(
               getTeachers: GetTeachers(teacherRepository),
               addTeacher: AddTeacher(teacherRepository),
               updateTeacher: UpdateTeacher(teacherRepository),
-              deleteTeacher: DeleteTeacher(teacherRepository, assignmentRepository),
+              // Soft delete: deactivates on the server, keeps assignments
+              // and history so the teacher can be reactivated.
+              deleteTeacher: DeleteTeacher(teacherRepository),
               createTeacherWithAccount: CreateTeacherWithAccount(teacherRepository),
+              setAccountActiveStatus: SetAccountActiveStatus(accountRepository),
+              permanentlyDeleteAccount: PermanentlyDeleteAccount(accountRepository),
             );
           },
         ),

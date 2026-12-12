@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 import 'package:madrasa_soffa/core/theme/app_theme.dart';
 import 'package:madrasa_soffa/l10n/app_localizations.dart';
+import 'package:madrasa_soffa/features/auth/presentation/widgets/account_action_dialogs.dart';
 import '../../domain/entities/student.dart';
 import '../providers/student_provider.dart';
 import '../../../classes/domain/entities/madrasa_class.dart';
@@ -174,7 +175,7 @@ class _AddEditStudentScreenState extends State<AddEditStudentScreen> {
           } else if (provider.error != null) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(provider.error!),
+                content: Text(accountActionErrorMessage(l10n, provider.error)),
                 backgroundColor: Colors.redAccent,
               ),
             );
@@ -260,7 +261,7 @@ class _AddEditStudentScreenState extends State<AddEditStudentScreen> {
           } else if (provider.error != null) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(provider.error!),
+                content: Text(accountActionErrorMessage(l10n, provider.error)),
                 backgroundColor: Colors.redAccent,
               ),
             );
@@ -609,6 +610,9 @@ class _AddEditStudentScreenState extends State<AddEditStudentScreen> {
                         return null;
                       },
                     ),
+                    // Teachers cannot change account status; Admins change
+                    // it through the server so the login is updated too.
+                    if (!(isTeacher && _isEditing)) ...[
                     const SizedBox(height: 12),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
@@ -629,6 +633,7 @@ class _AddEditStudentScreenState extends State<AddEditStudentScreen> {
                       activeThumbColor: AppTheme.primaryColor,
                       onChanged: (val) => setState(() => _isActive = val),
                     ),
+                    ],
                   ],
                 ),
                 if (isTeacher && !_isEditing) ...[

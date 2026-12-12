@@ -1,5 +1,7 @@
 import '../repositories/student_repository.dart';
 
+/// Soft-deletes a student: the account is deactivated on the server. The
+/// profile and all attendance, marks and fee history are kept.
 class DeleteStudent {
   final StudentRepository repository;
 

@@ -720,6 +720,13 @@ service cloud.firestore {
    - Updated `match /students/{studentId}` `allow read:` to permit `isSelfStudentProfile(studentId)`.
    - Verified via emulator security test suite (37 tests passing): students can read ONLY their own profile; reads to other profiles, queries across students, inactive accounts, and unauthenticated requests are strictly denied. Writes/updates/deletes remain admin-only or teacher-restricted.
 
+2. **Account Deactivation and Deletion (Resolved in Task E1)**:
+   - Deactivation is server-side through the `setAccountStatus` callable Cloud Function (`functions/account_management.js`). It sets `isActive=false` on the teacher/student profile and every linked `users/{uid}` document, turns off the teacher's `teacherClassAccess` records, disables the Firebase Auth account and revokes refresh tokens. Reactivation reverses this and rebuilds class access from active `teachingAssignments`.
+   - "Delete" in the app is now a soft deactivation; attendance, marks, fees and progress are kept.
+   - Permanent deletion runs only through the `permanentlyDeleteAccount` Cloud Function: Admin of the same institution, account already deactivated, explicit confirmation, and refused when any attendance/marks/fee/progress history exists.
+   - Rules: clients can no longer delete `teachers`, `students` or `users` documents, and teachers can no longer change a student's `isActive`.
+   - Verified by `test_rules/account_lifecycle_security_test.js` (Firestore + Auth emulators) and `test/features/auth/account_lifecycle_test.dart`.
+
 #### Critical Security Rule Omissions (Technical Debt):
 1. **Missing Collections in Rules**:
    - There are **no security rules** for fees (e.g. `/fees`, `/feeRecords`, `/feeStructures`).

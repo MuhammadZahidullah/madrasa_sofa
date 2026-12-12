@@ -1953,4 +1953,78 @@ class AppLocalizationsUr extends AppLocalizations {
   String unclassifiedLegacyPaymentsNotice(int count, String amount) {
     return '$count غیر درجہ بند پرانی ادائیگی(اں) ($amount) — جائزہ لیں';
   }
+
+  @override
+  String get deactivate => 'غیر فعال کریں';
+
+  @override
+  String get reactivate => 'دوبارہ فعال کریں';
+
+  @override
+  String get deletePermanently => 'مستقل طور پر حذف کریں';
+
+  @override
+  String get deactivateTeacherTitle => 'استاد کو غیر فعال کریں';
+
+  @override
+  String deactivateTeacherConfirmation(String name) {
+    return '$name کو سائن آؤٹ کر دیا جائے گا اور تمام کلاسوں تک رسائی ختم ہو جائے گی۔ ان کی حاضری، نمبرات اور پیش رفت کا ریکارڈ محفوظ رہے گا، اور آپ بعد میں اکاؤنٹ دوبارہ فعال کر سکتے ہیں۔';
+  }
+
+  @override
+  String get teacherDeactivatedSuccess => 'استاد کو غیر فعال کر دیا گیا';
+
+  @override
+  String get deactivateStudentTitle => 'طالب علم کو غیر فعال کریں';
+
+  @override
+  String deactivateStudentConfirmation(String name) {
+    return '$name کو سائن آؤٹ کر دیا جائے گا اور وہ ایپ استعمال نہیں کر سکیں گے۔ حاضری، نمبرات اور فیس کا ریکارڈ محفوظ رہے گا، اور آپ بعد میں اکاؤنٹ دوبارہ فعال کر سکتے ہیں۔';
+  }
+
+  @override
+  String get studentDeactivatedSuccess => 'طالب علم کو غیر فعال کر دیا گیا';
+
+  @override
+  String get reactivateAccountTitle => 'اکاؤنٹ دوبارہ فعال کریں';
+
+  @override
+  String reactivateAccountConfirmation(String name) {
+    return 'کیا $name کو دوبارہ فعال کرنا ہے؟ وہ دوبارہ سائن اِن کر سکیں گے۔';
+  }
+
+  @override
+  String get accountReactivatedSuccess => 'اکاؤنٹ دوبارہ فعال کر دیا گیا';
+
+  @override
+  String get permanentDeleteTitle => 'مستقل طور پر حذف کریں';
+
+  @override
+  String permanentDeleteWarning(String name) {
+    return 'اس سے $name کا پروفائل اور لاگ اِن مستقل طور پر حذف ہو جائے گا۔ اس عمل کو واپس نہیں لایا جا سکتا۔ جن اکاؤنٹس کا حاضری، نمبرات، فیس یا پیش رفت کا ریکارڈ موجود ہو انہیں حذف نہیں کیا جا سکتا؛ انہیں غیر فعال ہی رہنے دیں۔';
+  }
+
+  @override
+  String typeNameToConfirm(String name) {
+    return 'تصدیق کے لیے \"$name\" لکھیں';
+  }
+
+  @override
+  String get accountPermanentlyDeletedSuccess =>
+      'اکاؤنٹ مستقل طور پر حذف کر دیا گیا';
+
+  @override
+  String get accountHasHistoryError =>
+      'اس اکاؤنٹ کا حاضری، نمبرات، فیس یا پیش رفت کا ریکارڈ موجود ہے، اس لیے اسے مستقل طور پر حذف نہیں کیا جا سکتا۔ اسے غیر فعال ہی رہنے دیں۔';
+
+  @override
+  String get accountMustBeDeactivatedError =>
+      'مستقل طور پر حذف کرنے سے پہلے اکاؤنٹ کو غیر فعال کریں۔';
+
+  @override
+  String get accountNotFoundError => 'یہ اکاؤنٹ آپ کے ادارے میں موجود نہیں۔';
+
+  @override
+  String get accountActionFailed =>
+      'اکاؤنٹ اپ ڈیٹ نہیں ہو سکا۔ اپنا انٹرنیٹ کنکشن چیک کر کے دوبارہ کوشش کریں۔';
 }

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:madrasa_soffa/core/theme/app_theme.dart';
 import 'package:madrasa_soffa/l10n/app_localizations.dart';
+import 'package:madrasa_soffa/features/auth/presentation/widgets/account_action_dialogs.dart';
 import '../../domain/entities/teacher.dart';
 import '../providers/teacher_provider.dart';
 import '../../../classes/domain/entities/madrasa_class.dart';
@@ -306,7 +307,7 @@ class _AddEditTeacherScreenState extends State<AddEditTeacherScreen> {
           if (provider.error != null) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(provider.error!),
+                content: Text(accountActionErrorMessage(l10n, provider.error)),
                 backgroundColor: Colors.redAccent,
               ),
             );
@@ -315,6 +316,23 @@ class _AddEditTeacherScreenState extends State<AddEditTeacherScreen> {
         }
 
         final assignmentSuccess = await assignmentProvider.saveAssignmentsForTeacher(teacherId, newAssignments);
+
+        // Saving assignments recreates class access records as active. For an
+        // inactive teacher, re-apply the deactivation so the teacher keeps no
+        // class access.
+        if (assignmentSuccess && !_isActive) {
+          final statusSynced = await provider.setTeacherActive(teacherId, false);
+          if (!mounted) return;
+          if (!statusSynced) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(accountActionErrorMessage(l10n, provider.error)),
+                backgroundColor: Colors.redAccent,
+              ),
+            );
+            return;
+          }
+        }
 
         if (!mounted) return;
 

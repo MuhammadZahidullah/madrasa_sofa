@@ -1,6 +1,6 @@
 {
   "firestore": {
-   "rules": "firestore.rules"
+    "rules": "firestore.rules"
   },
   "emulators": {
     "firestore": {
@@ -9,6 +9,10 @@
     },
     "ui": {
       "enabled": true
+    },
+    "auth": {
+      "host": "127.0.0.1",
+      "port": 9099
     }
   }
 }

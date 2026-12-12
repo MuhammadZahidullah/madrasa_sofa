@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:madrasa_soffa/core/theme/app_theme.dart';
 import 'package:madrasa_soffa/l10n/app_localizations.dart';
+import 'package:madrasa_soffa/features/auth/presentation/widgets/account_action_dialogs.dart';
 import '../../domain/entities/teacher.dart';
 import '../providers/teacher_provider.dart';
 import '../../../classes/domain/entities/madrasa_class.dart';
@@ -315,40 +316,72 @@ class _TeacherCardState extends State<TeacherCard> {
     }
   }
 
-  Future<void> _confirmDelete(BuildContext context, Teacher teacher) async {
+  Future<void> _confirmDeactivate(BuildContext context, Teacher teacher) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(l10n.deleteTeacherTitle),
-        content: Text(l10n.deleteTeacherConfirmation(teacher.name)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent, foregroundColor: Colors.white),
-            child: Text(l10n.delete),
-          ),
-        ],
+    final confirmed = await showDeactivateAccountDialog(
+      context,
+      title: l10n.deactivateTeacherTitle,
+      message: l10n.deactivateTeacherConfirmation(teacher.name),
+    );
+    if (!confirmed || !context.mounted) return;
+
+    // "Delete" is a soft deactivation: history and assignments are kept.
+    final provider = Provider.of<TeacherProvider>(context, listen: false);
+    final success = await provider.deleteTeacher(teacher.id);
+    if (!context.mounted) return;
+    _showResult(
+      context,
+      success: success,
+      successMessage: l10n.teacherDeactivatedSuccess,
+      error: provider.error,
+    );
+  }
+
+  Future<void> _confirmReactivate(BuildContext context, Teacher teacher) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showReactivateAccountDialog(context, name: teacher.name);
+    if (!confirmed || !context.mounted) return;
+
+    final provider = Provider.of<TeacherProvider>(context, listen: false);
+    final success = await provider.setTeacherActive(teacher.id, true);
+    if (!context.mounted) return;
+    _showResult(
+      context,
+      success: success,
+      successMessage: l10n.accountReactivatedSuccess,
+      error: provider.error,
+    );
+  }
+
+  Future<void> _confirmPermanentDelete(BuildContext context, Teacher teacher) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showPermanentDeleteDialog(context, name: teacher.name);
+    if (!confirmed || !context.mounted) return;
+
+    final provider = Provider.of<TeacherProvider>(context, listen: false);
+    final success = await provider.permanentlyDeleteTeacher(teacher.id);
+    if (!context.mounted) return;
+    _showResult(
+      context,
+      success: success,
+      successMessage: l10n.accountPermanentlyDeletedSuccess,
+      error: provider.error,
+    );
+  }
+
+  void _showResult(
+    BuildContext context, {
+    required bool success,
+    required String successMessage,
+    required String? error,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(success ? successMessage : accountActionErrorMessage(l10n, error)),
+        backgroundColor: success ? AppTheme.primaryColor : Colors.redAccent,
       ),
     );
-
-    if (confirmed == true && context.mounted) {
-      final provider = Provider.of<TeacherProvider>(context, listen: false);
-      final success = await provider.deleteTeacher(teacher.id);
-      if (context.mounted) {
-        if (success) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.teacherDeletedSuccess), backgroundColor: AppTheme.primaryColor),
-          );
-        } else if (provider.error != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(provider.error!), backgroundColor: Colors.redAccent),
-          );
-        }
-      }
-    }
   }
 
   @override
@@ -416,14 +449,37 @@ class _TeacherCardState extends State<TeacherCard> {
                   ),
                 ),
                 const SizedBox(width: 4),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline, size: 20),
-                  color: Colors.redAccent,
-                  tooltip: l10n.delete,
-                  constraints: const BoxConstraints(),
-                  padding: const EdgeInsets.all(6),
-                  onPressed: () => _confirmDelete(context, widget.teacher),
-                ),
+                if (widget.teacher.isActive)
+                  IconButton(
+                    key: const Key('deactivateTeacherButton'),
+                    icon: const Icon(Icons.person_off_outlined, size: 20),
+                    color: Colors.orange.shade800,
+                    tooltip: l10n.deactivate,
+                    constraints: const BoxConstraints(),
+                    padding: const EdgeInsets.all(6),
+                    onPressed: () => _confirmDeactivate(context, widget.teacher),
+                  )
+                else ...[
+                  IconButton(
+                    key: const Key('reactivateTeacherButton'),
+                    icon: const Icon(Icons.restart_alt, size: 20),
+                    color: AppTheme.primaryColor,
+                    tooltip: l10n.reactivate,
+                    constraints: const BoxConstraints(),
+                    padding: const EdgeInsets.all(6),
+                    onPressed: () => _confirmReactivate(context, widget.teacher),
+                  ),
+                  const SizedBox(width: 4),
+                  IconButton(
+                    key: const Key('permanentDeleteTeacherButton'),
+                    icon: const Icon(Icons.delete_forever_outlined, size: 20),
+                    color: Colors.redAccent,
+                    tooltip: l10n.deletePermanently,
+                    constraints: const BoxConstraints(),
+                    padding: const EdgeInsets.all(6),
+                    onPressed: () => _confirmPermanentDelete(context, widget.teacher),
+                  ),
+                ],
               ],
             ),
             const SizedBox(height: 10),

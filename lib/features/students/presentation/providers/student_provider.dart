@@ -9,6 +9,9 @@ import '../../domain/usecases/delete_student.dart';
 import '../../domain/usecases/create_student_with_account.dart';
 import '../../domain/usecases/get_pending_students.dart';
 import '../../domain/usecases/approve_student_account.dart';
+import 'package:madrasa_soffa/features/auth/domain/repositories/account_management_repository.dart';
+import 'package:madrasa_soffa/features/auth/domain/usecases/set_account_active_status.dart';
+import 'package:madrasa_soffa/features/auth/domain/usecases/permanently_delete_account.dart';
 
 class StudentProvider extends ChangeNotifier {
   final GetStudents _getStudents;
@@ -19,6 +22,8 @@ class StudentProvider extends ChangeNotifier {
   final CreateStudentWithAccount _createStudentWithAccount;
   final GetPendingStudents? _getPendingStudents;
   final ApproveStudentAccount? _approveStudentAccount;
+  final SetAccountActiveStatus? _setAccountActiveStatus;
+  final PermanentlyDeleteAccount? _permanentlyDeleteAccount;
 
   StudentProvider({
     required GetStudents getStudents,
@@ -29,6 +34,8 @@ class StudentProvider extends ChangeNotifier {
     required CreateStudentWithAccount createStudentWithAccount,
     GetPendingStudents? getPendingStudents,
     ApproveStudentAccount? approveStudentAccount,
+    SetAccountActiveStatus? setAccountActiveStatus,
+    PermanentlyDeleteAccount? permanentlyDeleteAccount,
   }) : _getStudents = getStudents,
        _getStudentsByClassId = getStudentsByClassId,
        _addStudent = addStudent,
@@ -36,7 +43,9 @@ class StudentProvider extends ChangeNotifier {
        _deleteStudent = deleteStudent,
        _createStudentWithAccount = createStudentWithAccount,
        _getPendingStudents = getPendingStudents,
-       _approveStudentAccount = approveStudentAccount;
+       _approveStudentAccount = approveStudentAccount,
+       _setAccountActiveStatus = setAccountActiveStatus,
+       _permanentlyDeleteAccount = permanentlyDeleteAccount;
 
   List<Student> _students = [];
   List<Student> get students => _students;
@@ -213,13 +222,36 @@ class StudentProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await _updateStudent.execute(student);
       final index = _students.indexWhere((s) => s.id == student.id);
-      if (index != -1) {
-        final updatedList = List<Student>.from(_students);
-        updatedList[index] = student;
-        _students = updatedList;
+      final previous = index != -1 ? _students[index] : null;
+
+      // Profile fields are saved directly; isActive is not written here.
+      await _updateStudent.execute(student);
+
+      var saved = student;
+      final statusChanged =
+          previous != null && previous.isActive != student.isActive;
+      if (statusChanged) {
+        // Account status goes through the server so the login and users
+        // record change together with the profile.
+        if (_setAccountActiveStatus == null) {
+          saved = student.copyWith(isActive: previous.isActive);
+        } else {
+          try {
+            await _setAccountActiveStatus.execute(
+              type: ManagedAccountType.student,
+              id: student.id,
+              isActive: student.isActive,
+            );
+          } catch (e) {
+            _error = _errorCode(e);
+            _replaceStudent(student.copyWith(isActive: previous.isActive));
+            return false;
+          }
+        }
       }
+
+      _replaceStudent(saved);
       return true;
     } catch (e) {
       _error = e.toString();
@@ -236,15 +268,93 @@ class StudentProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      // Soft delete: the student stays in the list as inactive so history
+      // remains visible and the account can be reactivated.
       await _deleteStudent.execute(id);
-      _students.removeWhere((s) => s.id == id);
+      _setLocalActive(id, false);
       return true;
     } catch (e) {
-      _error = e.toString();
+      _error = _errorCode(e);
       return false;
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
+
+  /// Deactivates (soft) or reactivates a student account.
+  Future<bool> setStudentActive(String id, bool isActive) async {
+    if (_setAccountActiveStatus == null) {
+      _error = AccountManagementErrorCodes.failed;
+      notifyListeners();
+      return false;
+    }
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      await _setAccountActiveStatus.execute(
+        type: ManagedAccountType.student,
+        id: id,
+        isActive: isActive,
+      );
+      _setLocalActive(id, isActive);
+      return true;
+    } catch (e) {
+      _error = _errorCode(e);
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Permanently deletes a deactivated student with no history. The server
+  /// refuses active accounts and accounts with attendance, marks, fees or
+  /// progress records.
+  Future<bool> permanentlyDeleteStudent(String id) async {
+    if (_permanentlyDeleteAccount == null) {
+      _error = AccountManagementErrorCodes.failed;
+      notifyListeners();
+      return false;
+    }
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      await _permanentlyDeleteAccount.execute(
+        type: ManagedAccountType.student,
+        id: id,
+      );
+      _students = _students.where((s) => s.id != id).toList();
+      return true;
+    } catch (e) {
+      _error = _errorCode(e);
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void _replaceStudent(Student student) {
+    final index = _students.indexWhere((s) => s.id == student.id);
+    if (index != -1) {
+      final updatedList = List<Student>.from(_students);
+      updatedList[index] = student;
+      _students = updatedList;
+    }
+  }
+
+  void _setLocalActive(String id, bool isActive) {
+    final index = _students.indexWhere((s) => s.id == id);
+    if (index != -1) {
+      _replaceStudent(_students[index].copyWith(isActive: isActive));
+    }
+  }
+
+  static String _errorCode(Object e) =>
+      e.toString().replaceFirst('Exception: ', '');
 }

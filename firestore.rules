@@ -815,9 +815,11 @@ service cloud.firestore {
           )
         );
 
-      // Only Admin within the same institution can delete users.
-      allow delete: if isAdmin()
-        && isSameTenant(resource.data.institutionId);
+      // User documents are never deleted from a client. Deactivation is a
+      // soft isActive=false update, and permanent deletion runs only through
+      // the permanentlyDeleteAccount Cloud Function (Admin SDK), which also
+      // removes the Auth account and refuses accounts that have history.
+      allow delete: if false;
     }
 
     // ============================================================
@@ -913,7 +915,7 @@ service cloud.firestore {
           || isSelfTeacherProfile(teacherId)
         );
 
-      // Only Admin can create, update, or delete teacher profiles in their institution.
+      // Only Admin can create or update teacher profiles in their institution.
       allow create: if isAdmin()
         && isSameTenant(request.resource.data.institutionId);
 
@@ -921,8 +923,10 @@ service cloud.firestore {
         && isSameTenant(resource.data.institutionId)
         && request.resource.data.institutionId == resource.data.institutionId;
 
-      allow delete: if isAdmin()
-        && isSameTenant(resource.data.institutionId);
+      // Teacher profiles are never deleted from a client. "Delete" in the app
+      // is a soft deactivation through the setAccountStatus Cloud Function;
+      // permanent deletion runs only through permanentlyDeleteAccount.
+      allow delete: if false;
     }
 
     // ============================================================
@@ -1051,15 +1055,20 @@ service cloud.firestore {
             && canTeacherAccessClass(resource.data.classId)
             && canTeacherAccessClass(request.resource.data.classId)
             && request.resource.data.classId == resource.data.classId
+            // isActive is not editable by teachers: account status is
+            // managed by Admins through the setAccountStatus Cloud Function,
+            // which keeps students/{id} and users/{uid} in sync.
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-              'name', 'fatherName', 'rollNumber', 'phone', 'address', 'email', 'isActive'
+              'name', 'fatherName', 'rollNumber', 'phone', 'address', 'email'
             ])
           )
         );
 
-      // Deleting students remains strictly Admin-only within their institution.
-      allow delete: if isAdmin()
-        && isSameTenant(resource.data.institutionId);
+      // Student profiles are never deleted from a client, so attendance,
+      // marks and fee history always keep their student. "Delete" in the app
+      // is a soft deactivation through the setAccountStatus Cloud Function;
+      // permanent deletion runs only through permanentlyDeleteAccount.
+      allow delete: if false;
     }
 
     // ============================================================

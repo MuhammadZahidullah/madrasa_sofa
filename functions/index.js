@@ -12,6 +12,8 @@
 const admin = require("firebase-admin");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 
+const accountManagement = require("./account_management");
+
 if (!admin.apps.length) {
   admin.initializeApp();
 }
@@ -243,4 +245,48 @@ exports.createInstitutionAdmin = onCall(
       message: "Institution admin account created successfully.",
     };
   }
+);
+
+/**
+ * Callable Cloud Function: setAccountStatus
+ *
+ * Soft-deactivates or reactivates a teacher or student account in the
+ * caller's institution. See account_management.js for the full contract.
+ *
+ * Input: { targetType: 'teacher' | 'student', targetId: string, isActive: boolean }
+ */
+exports.setAccountStatus = onCall(
+  {
+    region: "us-central1",
+    cors: true,
+  },
+  async (request) =>
+    accountManagement.setAccountStatus({
+      db: admin.firestore(),
+      auth: admin.auth(),
+      callerUid: request.auth ? request.auth.uid : null,
+      data: request.data,
+    })
+);
+
+/**
+ * Callable Cloud Function: permanentlyDeleteAccount
+ *
+ * Permanently deletes a deactivated teacher or student account that has no
+ * attendance, marks, fee or lesson-progress history.
+ *
+ * Input: { targetType: 'teacher' | 'student', targetId: string, confirmTargetId: string }
+ */
+exports.permanentlyDeleteAccount = onCall(
+  {
+    region: "us-central1",
+    cors: true,
+  },
+  async (request) =>
+    accountManagement.permanentlyDeleteAccount({
+      db: admin.firestore(),
+      auth: admin.auth(),
+      callerUid: request.auth ? request.auth.uid : null,
+      data: request.data,
+    })
 );

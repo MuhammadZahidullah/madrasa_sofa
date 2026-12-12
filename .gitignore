@@ -81,3 +81,6 @@ android/app/key.properties
 # Private key files
 *.pem
 *.p12
+
+# Cloud Functions dependencies
+functions/node_modules/

@@ -3756,6 +3756,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} unclassified legacy payment(s) ({amount}) — Review'**
   String unclassifiedLegacyPaymentsNotice(int count, String amount);
+
+  /// No description provided for @deactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get deactivate;
+
+  /// No description provided for @reactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate'**
+  String get reactivate;
+
+  /// No description provided for @deletePermanently.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get deletePermanently;
+
+  /// No description provided for @deactivateTeacherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate Teacher'**
+  String get deactivateTeacherTitle;
+
+  /// No description provided for @deactivateTeacherConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be signed out and lose access to all classes. Their attendance, marks and progress records are kept, and you can reactivate the account later.'**
+  String deactivateTeacherConfirmation(String name);
+
+  /// No description provided for @teacherDeactivatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher deactivated'**
+  String get teacherDeactivatedSuccess;
+
+  /// No description provided for @deactivateStudentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate Student'**
+  String get deactivateStudentTitle;
+
+  /// No description provided for @deactivateStudentConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be signed out and can no longer use the app. Attendance, marks and fee records are kept, and you can reactivate the account later.'**
+  String deactivateStudentConfirmation(String name);
+
+  /// No description provided for @studentDeactivatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Student deactivated'**
+  String get studentDeactivatedSuccess;
+
+  /// No description provided for @reactivateAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate Account'**
+  String get reactivateAccountTitle;
+
+  /// No description provided for @reactivateAccountConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate {name}? They will be able to sign in again.'**
+  String reactivateAccountConfirmation(String name);
+
+  /// No description provided for @accountReactivatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Account reactivated'**
+  String get accountReactivatedSuccess;
+
+  /// No description provided for @permanentDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Permanently'**
+  String get permanentDeleteTitle;
+
+  /// No description provided for @permanentDeleteWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes {name}\'s profile and login. It cannot be undone. Accounts with attendance, marks, fee or progress records cannot be deleted; keep them deactivated instead.'**
+  String permanentDeleteWarning(String name);
+
+  /// No description provided for @typeNameToConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Type \"{name}\" to confirm'**
+  String typeNameToConfirm(String name);
+
+  /// No description provided for @accountPermanentlyDeletedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Account permanently deleted'**
+  String get accountPermanentlyDeletedSuccess;
+
+  /// No description provided for @accountHasHistoryError.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has attendance, marks, fee or progress records and cannot be permanently deleted. Keep it deactivated.'**
+  String get accountHasHistoryError;
+
+  /// No description provided for @accountMustBeDeactivatedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate the account before deleting it permanently.'**
+  String get accountMustBeDeactivatedError;
+
+  /// No description provided for @accountNotFoundError.
+  ///
+  /// In en, this message translates to:
+  /// **'Account not found in your institution.'**
+  String get accountNotFoundError;
+
+  /// No description provided for @accountActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the account. Check your connection and try again.'**
+  String get accountActionFailed;
 }
 
 class _AppLocalizationsDelegate
