@@ -84,3 +84,7 @@ android/app/key.properties
 
 # Cloud Functions dependencies
 functions/node_modules/
+
+# Local audit reports (contain account identifiers)
+audit-reports/
+scripts/audit-reports/

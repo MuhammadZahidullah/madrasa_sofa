@@ -10,7 +10,8 @@
     "test:fee-categories": "node fee_category_security_test.js",
     "test:fee-structures": "node fee_structure_security_test.js",
     "test:fee-overrides": "node student_fee_override_security_test.js",
-    "test:account-lifecycle": "firebase emulators:exec --only firestore,auth --project demo-account-lifecycle --config firebase.json \"node account_lifecycle_security_test.js\""
+    "test:account-lifecycle": "firebase emulators:exec --only firestore,auth --project demo-account-lifecycle --config firebase.json \"node account_lifecycle_security_test.js\"",
+    "test:account-audit": "firebase emulators:exec --only firestore,auth --project demo-account-audit --config firebase.json \"node account_audit_test.js\""
   },
   "dependencies": {
     "@firebase/rules-unit-testing": "^3.0.4",
