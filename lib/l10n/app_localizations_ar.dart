@@ -1921,4 +1921,147 @@ class AppLocalizationsAr extends AppLocalizations {
   String unclassifiedLegacyPaymentsNotice(int count, String amount) {
     return '$count دفعة قديمة غير مصنفة ($amount) — للمراجعة';
   }
+
+  @override
+  String get studentAttendanceReport => 'تقرير حضور الطالب';
+
+  @override
+  String get reportingPeriod => 'فترة التقرير';
+
+  @override
+  String reportPeriodRange(String start, String end) {
+    return 'من $start إلى $end';
+  }
+
+  @override
+  String get dailyAttendanceRecords => 'سجل الحضور اليومي';
+
+  @override
+  String get reportDate => 'التاريخ';
+
+  @override
+  String get reportDay => 'اليوم';
+
+  @override
+  String reportGeneratedOn(String date) {
+    return 'تاريخ الإنشاء: $date';
+  }
+
+  @override
+  String reportPageOf(int current, int total) {
+    return 'صفحة $current من $total';
+  }
+
+  @override
+  String get changePeriod => 'تغيير الفترة';
+
+  @override
+  String get shareReport => 'مشاركة التقرير';
+
+  @override
+  String get noAttendanceInPeriod =>
+      'لا توجد أيام دراسية أو سجلات حضور في هذه الفترة.';
+
+  @override
+  String get attendanceReportLoadError =>
+      'تعذر تحميل تقرير الحضور. يرجى التحقق من الاتصال والمحاولة مرة أخرى.';
+
+  @override
+  String get institutionDetailsUnavailable => 'تعذر تحميل بيانات المؤسسة.';
+
+  @override
+  String get studentHasNoClassForReport =>
+      'هذا الطالب غير مسجل في أي فصل، لذا لا يمكن إنشاء تقرير الحضور.';
+
+  @override
+  String get pdfGenerationError => 'تعذر إنشاء تقرير PDF.';
+
+  @override
+  String get reportShareError => 'تعذرت مشاركة التقرير.';
+
+  @override
+  String get studentBookProgressReport => 'تقرير تقدم الكتب';
+
+  @override
+  String get reportAsOf => 'حتى تاريخ';
+
+  @override
+  String get progressSnapshotNote =>
+      'يعرض التقدم الحالي كما هو مسجل حتى الوقت المذكور أعلاه؛ وليس تقريرًا عن فترة زمنية.';
+
+  @override
+  String get reportTeacherBooksOnly =>
+      'يتضمن فقط الكتب المسندة إليك في هذا الفصل.';
+
+  @override
+  String get reportBook => 'الكتاب';
+
+  @override
+  String get reportProgress => 'التقدم';
+
+  @override
+  String get lastUpdated => 'آخر تحديث';
+
+  @override
+  String get bookProgressReportLoadError =>
+      'تعذر تحميل تقدم الكتب. يرجى التحقق من الاتصال والمحاولة مرة أخرى.';
+
+  @override
+  String get studentHasNoClassForProgressReport =>
+      'هذا الطالب غير مسجل في أي فصل، لذا لا يمكن إنشاء تقرير التقدم.';
+
+  @override
+  String get noAssignedBooksForStudentClass =>
+      'لم يتم إسناد أي كتب إليك في فصل هذا الطالب.';
+
+  @override
+  String get studentFeeReport => 'تقرير الرسوم';
+
+  @override
+  String get reportBillingMonth => 'شهر الفوترة';
+
+  @override
+  String get feeReportScopeNote =>
+      'تُحتسب الرسوم الشهرية من المدفوعات المسجلة لشهر الفوترة. أما الرسوم لمرة واحدة وإجمالي المدفوع فتُحتسب من جميع المدفوعات في الفصل الحالي.';
+
+  @override
+  String get reportFeeType => 'النوع';
+
+  @override
+  String get reportClassFee => 'رسوم الفصل';
+
+  @override
+  String get reportPayableFee => 'المستحق';
+
+  @override
+  String get monthlyTuition => 'الرسوم الشهرية';
+
+  @override
+  String get feeReportNoFeeSetup => 'لم يتم تحديد أي رسوم لفصل هذا الطالب.';
+
+  @override
+  String get noPaymentsInBillingMonth =>
+      'لا توجد مدفوعات مسجلة لشهر الفوترة هذا.';
+
+  @override
+  String reportUnclassifiedPaymentsNote(int count, String amount) {
+    return '$count من المدفوعات هذا الشهر ($amount) بلا فئة رسوم، وقد احتُسبت ضمن الرسوم الشهرية.';
+  }
+
+  @override
+  String get studentHasNoClassForFeeReport =>
+      'هذا الطالب غير مسجل في أي فصل، لذا لا يمكن إنشاء تقرير الرسوم.';
+
+  @override
+  String get feeReportLoadError =>
+      'تعذر تحميل سجلات الرسوم. يرجى التحقق من الاتصال والمحاولة مرة أخرى.';
+
+  @override
+  String get attendancePdf => 'الحضور PDF';
+
+  @override
+  String get bookProgressPdf => 'تقدم الكتب PDF';
+
+  @override
+  String get feePdf => 'الرسوم PDF';
 }

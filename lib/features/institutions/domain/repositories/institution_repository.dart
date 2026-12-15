@@ -3,6 +3,7 @@ import '../entities/institution_request.dart';
 
 abstract class InstitutionRepository {
   Future<List<Institution>> getInstitutions();
+  Future<Institution?> getInstitutionById(String institutionId);
   Future<void> addInstitution({
     required String name,
     String? code,

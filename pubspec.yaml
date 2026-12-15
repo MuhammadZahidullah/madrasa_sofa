@@ -46,6 +46,8 @@ dependencies:
   firebase_auth: ^6.6.1
   cloud_firestore: ^6.9.0
   cloud_functions: ^6.4.0
+  pdf: ^3.13.1
+  printing: ^5.15.1
 
 dev_dependencies:
   flutter_test:
@@ -73,6 +75,9 @@ flutter:
 
   assets:
     - assets/images/
+    # Arabic-script font for Urdu/Arabic PDF reports (SIL OFL 1.1, see assets/fonts/OFL.txt)
+    - assets/fonts/NotoNaskhArabic-Regular.ttf
+    - assets/fonts/NotoNaskhArabic-Bold.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

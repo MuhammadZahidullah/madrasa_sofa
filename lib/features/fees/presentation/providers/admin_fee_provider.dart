@@ -609,13 +609,21 @@ class AdminFeeProvider with ChangeNotifier {
     }
   }
 
-  Map<String, StudentFeeOverride> _buildActiveOverrideMap() {
-    final recurringCategoryIds = _feeCategories
+  Map<String, StudentFeeOverride> _buildActiveOverrideMap() =>
+      buildActiveOverrideMap(_feeCategories, _classStudentOverrides);
+
+  /// Per-student active override used as the legacy monthly fallback in
+  /// [computeFees] (a recurring-category override wins).
+  static Map<String, StudentFeeOverride> buildActiveOverrideMap(
+    List<FeeCategory> categories,
+    List<StudentFeeOverride> overrides,
+  ) {
+    final recurringCategoryIds = categories
         .where((c) => c.isActive && c.isRecurring)
         .map((c) => c.id)
         .toSet();
     final map = <String, StudentFeeOverride>{};
-    for (final override in _classStudentOverrides) {
+    for (final override in overrides) {
       if (!override.isActive) continue;
       final existing = map[override.studentId];
       if (existing == null ||

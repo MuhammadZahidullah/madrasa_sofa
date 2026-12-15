@@ -1953,4 +1953,149 @@ class AppLocalizationsUr extends AppLocalizations {
   String unclassifiedLegacyPaymentsNotice(int count, String amount) {
     return '$count غیر درجہ بند پرانی ادائیگی(اں) ($amount) — جائزہ لیں';
   }
+
+  @override
+  String get studentAttendanceReport => 'طالب علم کی حاضری رپورٹ';
+
+  @override
+  String get reportingPeriod => 'رپورٹ کی مدت';
+
+  @override
+  String reportPeriodRange(String start, String end) {
+    return '$start تا $end';
+  }
+
+  @override
+  String get dailyAttendanceRecords => 'روزانہ حاضری کا ریکارڈ';
+
+  @override
+  String get reportDate => 'تاریخ';
+
+  @override
+  String get reportDay => 'دن';
+
+  @override
+  String reportGeneratedOn(String date) {
+    return 'تیاری کی تاریخ: $date';
+  }
+
+  @override
+  String reportPageOf(int current, int total) {
+    return 'صفحہ $current از $total';
+  }
+
+  @override
+  String get changePeriod => 'مدت تبدیل کریں';
+
+  @override
+  String get shareReport => 'رپورٹ شیئر کریں';
+
+  @override
+  String get noAttendanceInPeriod =>
+      'اس مدت میں کوئی تعلیمی دن یا حاضری کا ریکارڈ موجود نہیں۔';
+
+  @override
+  String get attendanceReportLoadError =>
+      'حاضری رپورٹ لوڈ نہیں ہو سکی۔ براہ کرم اپنا کنکشن چیک کر کے دوبارہ کوشش کریں۔';
+
+  @override
+  String get institutionDetailsUnavailable =>
+      'ادارے کی تفصیلات لوڈ نہیں ہو سکیں۔';
+
+  @override
+  String get studentHasNoClassForReport =>
+      'یہ طالب علم کسی کلاس میں شامل نہیں، اس لیے حاضری رپورٹ نہیں بنائی جا سکتی۔';
+
+  @override
+  String get pdfGenerationError => 'پی ڈی ایف رپورٹ تیار نہیں ہو سکی۔';
+
+  @override
+  String get reportShareError => 'رپورٹ شیئر نہیں ہو سکی۔';
+
+  @override
+  String get studentBookProgressReport => 'کتابوں کی پیشرفت کی رپورٹ';
+
+  @override
+  String get reportAsOf => 'بتاریخ';
+
+  @override
+  String get progressSnapshotNote =>
+      'یہ اوپر دیے گئے وقت تک درج شدہ موجودہ پیشرفت ہے؛ یہ کسی مدت کی رپورٹ نہیں۔';
+
+  @override
+  String get reportTeacherBooksOnly =>
+      'اس میں صرف وہ کتابیں شامل ہیں جو اس کلاس میں آپ کو تفویض کی گئی ہیں۔';
+
+  @override
+  String get reportBook => 'کتاب';
+
+  @override
+  String get reportProgress => 'پیشرفت';
+
+  @override
+  String get lastUpdated => 'آخری تازہ کاری';
+
+  @override
+  String get bookProgressReportLoadError =>
+      'کتابوں کی پیشرفت لوڈ نہیں ہو سکی۔ براہ کرم اپنا کنکشن چیک کر کے دوبارہ کوشش کریں۔';
+
+  @override
+  String get studentHasNoClassForProgressReport =>
+      'یہ طالب علم کسی کلاس میں شامل نہیں، اس لیے پیشرفت رپورٹ نہیں بنائی جا سکتی۔';
+
+  @override
+  String get noAssignedBooksForStudentClass =>
+      'اس طالب علم کی کلاس میں آپ کو کوئی کتاب تفویض نہیں کی گئی۔';
+
+  @override
+  String get studentFeeReport => 'فیس رپورٹ';
+
+  @override
+  String get reportBillingMonth => 'بلنگ کا مہینہ';
+
+  @override
+  String get feeReportScopeNote =>
+      'ماہانہ فیس میں بلنگ کے مہینے کے لیے درج ادائیگیاں شامل ہیں۔ یک مشت فیس اور کل ادا شدہ رقم میں موجودہ کلاس کی تمام ادائیگیاں شامل ہیں۔';
+
+  @override
+  String get reportFeeType => 'قسم';
+
+  @override
+  String get reportClassFee => 'کلاس فیس';
+
+  @override
+  String get reportPayableFee => 'قابل ادائیگی';
+
+  @override
+  String get monthlyTuition => 'ماہانہ فیس';
+
+  @override
+  String get feeReportNoFeeSetup =>
+      'اس طالب علم کی کلاس کے لیے کوئی فیس مقرر نہیں۔';
+
+  @override
+  String get noPaymentsInBillingMonth =>
+      'اس بلنگ کے مہینے کے لیے کوئی ادائیگی درج نہیں۔';
+
+  @override
+  String reportUnclassifiedPaymentsNote(int count, String amount) {
+    return 'اس مہینے کی $count ادائیگی ($amount) کی کوئی فیس قسم نہیں، اس لیے انہیں ماہانہ فیس میں شمار کیا گیا ہے۔';
+  }
+
+  @override
+  String get studentHasNoClassForFeeReport =>
+      'یہ طالب علم کسی کلاس میں شامل نہیں، اس لیے فیس رپورٹ نہیں بنائی جا سکتی۔';
+
+  @override
+  String get feeReportLoadError =>
+      'فیس کا ریکارڈ لوڈ نہیں ہو سکا۔ براہ کرم اپنا کنکشن چیک کر کے دوبارہ کوشش کریں۔';
+
+  @override
+  String get attendancePdf => 'حاضری PDF';
+
+  @override
+  String get bookProgressPdf => 'کتابوں کی پیشرفت PDF';
+
+  @override
+  String get feePdf => 'فیس PDF';
 }

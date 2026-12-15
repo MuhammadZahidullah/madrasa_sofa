@@ -56,7 +56,9 @@ class SmartAttendanceCalculator {
       if (effectiveCalendar.isWorkingDay(current)) {
         workingDays.add(current);
       }
-      current = current.add(const Duration(days: 1));
+      // Step by calendar day, not 24h: across a DST change `add(days: 1)`
+      // lands on 01:00/23:00 and the last day of the range could be skipped.
+      current = DateTime(current.year, current.month, current.day + 1);
     }
 
     return workingDays;

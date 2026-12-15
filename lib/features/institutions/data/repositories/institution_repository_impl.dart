@@ -15,6 +15,11 @@ class InstitutionRepositoryImpl implements InstitutionRepository {
   }
 
   @override
+  Future<Institution?> getInstitutionById(String institutionId) async {
+    return await remoteDataSource.getInstitutionById(institutionId);
+  }
+
+  @override
   Future<void> addInstitution({
     required String name,
     String? code,

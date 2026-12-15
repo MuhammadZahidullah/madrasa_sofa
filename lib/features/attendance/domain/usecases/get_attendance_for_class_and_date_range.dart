@@ -18,3 +18,22 @@ class GetAttendanceForClassAndDateRange {
     );
   }
 }
+
+/// Report variant: throws on load failure; an empty list means no records.
+class GetAttendanceForClassAndDateRangeStrict {
+  final StrictAttendanceRangeRepository repository;
+
+  GetAttendanceForClassAndDateRangeStrict(this.repository);
+
+  Future<List<Attendance>> execute(
+    String classId,
+    String startDateKey,
+    String endDateKey,
+  ) {
+    return repository.getAttendanceForClassAndDateRangeStrict(
+      classId,
+      startDateKey,
+      endDateKey,
+    );
+  }
+}

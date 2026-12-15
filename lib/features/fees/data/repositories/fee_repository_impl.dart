@@ -1,3 +1,4 @@
+import '../../domain/entities/student_fee_report.dart';
 import '../../domain/entities/fee_category.dart';
 import '../../domain/entities/fee_payment.dart';
 import '../../domain/entities/fee_structure.dart';
@@ -9,7 +10,8 @@ import '../models/fee_payment_model.dart';
 import '../models/fee_structure_model.dart';
 import '../models/student_fee_override_model.dart';
 
-class FeeRepositoryImpl implements FeeRepository {
+class FeeRepositoryImpl
+    implements FeeRepository, StudentFeeReportRepository {
   final FeeRemoteDataSource remoteDataSource;
 
   FeeRepositoryImpl({required this.remoteDataSource});
@@ -113,5 +115,19 @@ class FeeRepositoryImpl implements FeeRepository {
   ) async {
     await remoteDataSource.setStudentFeeOverrideActive(overrideId, isActive);
   }
-}
 
+  @override
+  Future<StudentFeeReportData> getStudentFeeReportData({
+    required String studentId,
+    required String classId,
+  }) {
+    final source = remoteDataSource;
+    if (source case final StudentFeeReportRemoteDataSource reportSource) {
+      return reportSource.getStudentFeeReportData(
+        studentId: studentId,
+        classId: classId,
+      );
+    }
+    throw UnsupportedError('Fee report reads are not supported');
+  }
+}

@@ -15,6 +15,15 @@ abstract class AttendanceRemoteDataSource {
     String startDateKey,
     String endDateKey,
   );
+
+  /// Like [getAttendanceForClassAndDateRange] but reads from the server only
+  /// and throws on any failure (permission, network, timeout), so callers can
+  /// tell "no records" apart from "could not load". Used by PDF reports.
+  Future<List<AttendanceModel>> getAttendanceForClassAndDateRangeStrict(
+    String classId,
+    String startDateKey,
+    String endDateKey,
+  );
 }
 
 class AttendanceRemoteDataSourceImpl implements AttendanceRemoteDataSource {
@@ -249,5 +258,43 @@ class AttendanceRemoteDataSourceImpl implements AttendanceRemoteDataSource {
 
       return [];
     }
+  }
+
+  @override
+  Future<List<AttendanceModel>> getAttendanceForClassAndDateRangeStrict(
+    String classId,
+    String startDateKey,
+    String endDateKey,
+  ) async {
+    final instId = _requireInstitutionId();
+    // Server only: an offline cache read would succeed with whatever happens
+    // to be cached (often nothing) and be indistinguishable from "no records".
+    const serverOnly = GetOptions(source: Source.server);
+    const timeout = Duration(seconds: 15);
+    final classQuery = firestore
+        .collection(collectionPath)
+        .where('institutionId', isEqualTo: instId)
+        .where('classId', isEqualTo: classId);
+
+    QuerySnapshot<Map<String, dynamic>> snapshot;
+    try {
+      snapshot = await classQuery
+          .where('dateKey', isGreaterThanOrEqualTo: startDateKey)
+          .where('dateKey', isLessThanOrEqualTo: endDateKey)
+          .get(serverOnly)
+          .timeout(timeout);
+    } on FirebaseException catch (e) {
+      // Missing composite index only: same rules-compatible class query,
+      // filtered in memory. Every other failure propagates.
+      if (e.code != 'failed-precondition') rethrow;
+      snapshot = await classQuery.get(serverOnly).timeout(timeout);
+    }
+
+    return snapshot.docs
+        .map((doc) => AttendanceModel.fromFirestore(doc))
+        .where((m) =>
+            m.dateKey.compareTo(startDateKey) >= 0 &&
+            m.dateKey.compareTo(endDateKey) <= 0)
+        .toList();
   }
 }

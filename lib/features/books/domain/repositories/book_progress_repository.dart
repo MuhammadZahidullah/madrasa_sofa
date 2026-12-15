@@ -33,5 +33,14 @@ abstract class BookProgressRepository {
 
   /// Delete a single progress record by [docId].
   Future<void> deleteProgress(String docId);
+
+  /// Server-only, throwing read of one student's progress in [classId],
+  /// optionally limited to [subjectId] (required for teachers by the rules).
+  /// An empty list means no progress is recorded; failures throw.
+  Future<List<LessonProgress>> getStudentProgressStrict({
+    required String classId,
+    required String studentId,
+    String? subjectId,
+  });
 }
 

@@ -1,4 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'dart:async';
+import '../../domain/entities/student_fee_report.dart';
 import '../../domain/entities/fee_structure.dart';
 import '../../domain/entities/student_fee_override.dart';
 import '../models/fee_category_model.dart';
@@ -32,7 +34,16 @@ abstract class FeeRemoteDataSource {
   Future<void> setStudentFeeOverrideActive(String overrideId, bool isActive);
 }
 
-class FeeRemoteDataSourceImpl implements FeeRemoteDataSource {
+/// Server-only reads for the single-student fee report; throws on failure.
+abstract class StudentFeeReportRemoteDataSource {
+  Future<StudentFeeReportData> getStudentFeeReportData({
+    required String studentId,
+    required String classId,
+  });
+}
+
+class FeeRemoteDataSourceImpl
+    implements FeeRemoteDataSource, StudentFeeReportRemoteDataSource {
   final FirebaseFirestore firestore;
   final String? Function()? institutionIdResolver;
 
@@ -565,5 +576,56 @@ class FeeRemoteDataSourceImpl implements FeeRemoteDataSource {
       'isActive': isActive,
       'updatedAt': Timestamp.fromDate(DateTime.now()),
     });
+  }
+
+  static const Duration _reportReadTimeout = Duration(seconds: 15);
+  static const GetOptions _serverOnly = GetOptions(source: Source.server);
+
+  /// Reads the same queries the admin Fees screen uses (institution-scoped,
+  /// admin-only by the Firestore rules), from the server only, so an offline
+  /// or denied read fails instead of returning cached or empty data.
+  @override
+  Future<StudentFeeReportData> getStudentFeeReportData({
+    required String studentId,
+    required String classId,
+  }) async {
+    final instId = _requireInstitutionId();
+    final sid = studentId.trim();
+    final cid = classId.trim();
+    if (sid.isEmpty || cid.isEmpty) {
+      throw ArgumentError('studentId and classId are required');
+    }
+    Future<QuerySnapshot<Map<String, dynamic>>> read(
+      Query<Map<String, dynamic>> query,
+    ) =>
+        query.get(_serverOnly).timeout(_reportReadTimeout);
+
+    final results = await Future.wait([
+      read(firestore
+          .collection('feeCategories')
+          .where('institutionId', isEqualTo: instId)),
+      read(firestore
+          .collection('feeStructures')
+          .where('institutionId', isEqualTo: instId)
+          .where('classId', isEqualTo: cid)),
+      read(firestore
+          .collection('studentFeeOverrides')
+          .where('institutionId', isEqualTo: instId)
+          .where('studentId', isEqualTo: sid)),
+      read(firestore
+          .collection('feePayments')
+          .where('institutionId', isEqualTo: instId)
+          .where('studentId', isEqualTo: sid)),
+    ]);
+
+    return StudentFeeReportData(
+      categories:
+          results[0].docs.map(FeeCategoryModel.fromFirestore).toList(),
+      structures:
+          results[1].docs.map(FeeStructureModel.fromFirestore).toList(),
+      overrides:
+          results[2].docs.map(StudentFeeOverrideModel.fromFirestore).toList(),
+      payments: results[3].docs.map(FeePaymentModel.fromFirestore).toList(),
+    );
   }
 }

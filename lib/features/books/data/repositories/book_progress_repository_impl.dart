@@ -54,5 +54,19 @@ class BookProgressRepositoryImpl implements BookProgressRepository {
   Future<void> deleteProgress(String docId) {
     return _dataSource.deleteProgress(docId);
   }
+
+  @override
+  Future<List<LessonProgress>> getStudentProgressStrict({
+    required String classId,
+    required String studentId,
+    String? subjectId,
+  }) async {
+    final models = await _dataSource.getStudentProgressStrict(
+      classId: classId,
+      studentId: studentId,
+      subjectId: subjectId,
+    );
+    return List<LessonProgress>.from(models);
+  }
 }
 

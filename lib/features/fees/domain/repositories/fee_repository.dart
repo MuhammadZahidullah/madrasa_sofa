@@ -1,3 +1,4 @@
+import '../entities/student_fee_report.dart';
 import '../entities/fee_category.dart';
 import '../entities/fee_payment.dart';
 import '../entities/fee_structure.dart';
@@ -27,3 +28,13 @@ abstract class FeeRepository {
   Future<void> setStudentFeeOverrideActive(String overrideId, bool isActive);
 }
 
+
+/// Server-only reads for the single-student fee report. Kept separate from
+/// [FeeRepository] so existing implementations are unaffected. Failures are
+/// thrown, never returned as empty data.
+abstract class StudentFeeReportRepository {
+  Future<StudentFeeReportData> getStudentFeeReportData({
+    required String studentId,
+    required String classId,
+  });
+}

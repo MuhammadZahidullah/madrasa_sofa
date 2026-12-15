@@ -751,6 +751,74 @@
         "type": "String"
       }
     }
-  }
+  },
+  "studentAttendanceReport": "Student Attendance Report",
+  "reportingPeriod": "Reporting Period",
+  "reportPeriodRange": "{start} to {end}",
+  "@reportPeriodRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyAttendanceRecords": "Daily Attendance Records",
+  "reportDate": "Date",
+  "reportDay": "Day",
+  "reportGeneratedOn": "Generated on {date}",
+  "@reportGeneratedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportPageOf": "Page {current} of {total}",
+  "@reportPageOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "changePeriod": "Change Period",
+  "shareReport": "Share Report",
+  "noAttendanceInPeriod": "No working days or attendance records in this period.",
+  "attendanceReportLoadError": "Could not load the attendance report. Please check your connection and try again.",
+  "institutionDetailsUnavailable": "Institution details could not be loaded.",
+  "studentHasNoClassForReport": "This student is not assigned to a class, so an attendance report cannot be generated.",
+  "pdfGenerationError": "Could not create the PDF report.",
+  "reportShareError": "Could not share the report.",
+  "studentBookProgressReport": "Book Progress Report",
+  "reportAsOf": "As of",
+  "progressSnapshotNote": "Shows current progress as recorded at the time above; this is not a reporting period.",
+  "reportTeacherBooksOnly": "Includes only the books assigned to you in this class.",
+  "reportBook": "Book",
+  "reportProgress": "Progress",
+  "lastUpdated": "Last Updated",
+  "bookProgressReportLoadError": "Could not load book progress. Please check your connection and try again.",
+  "studentHasNoClassForProgressReport": "This student is not assigned to a class, so a progress report cannot be generated.",
+  "noAssignedBooksForStudentClass": "You are not assigned any books in this student's class.",
+  "studentFeeReport": "Fee Report",
+  "reportBillingMonth": "Billing Month",
+  "feeReportScopeNote": "Monthly fees count payments recorded for the billing month. One-time fees and all-time paid count all payments in the current class.",
+  "reportFeeType": "Type",
+  "reportClassFee": "Class Fee",
+  "reportPayableFee": "Payable",
+  "monthlyTuition": "Monthly Tuition",
+  "feeReportNoFeeSetup": "No fee is set up for this student's class.",
+  "noPaymentsInBillingMonth": "No payments recorded for this billing month.",
+  "reportUnclassifiedPaymentsNote": "{count} payment(s) this month ({amount}) have no fee category and are counted toward the monthly fee.",
+  "@reportUnclassifiedPaymentsNote": {"placeholders":{"count":{"type":"int"},"amount":{"type":"String"}}},
+  "studentHasNoClassForFeeReport": "This student is not assigned to a class, so a fee report cannot be generated.",
+  "feeReportLoadError": "Could not load fee records. Please check your connection and try again.",
+  "attendancePdf": "Attendance PDF",
+  "bookProgressPdf": "Book Progress PDF",
+  "feePdf": "Fee PDF"
 }
-

@@ -1938,4 +1938,149 @@ class AppLocalizationsEn extends AppLocalizations {
   String unclassifiedLegacyPaymentsNotice(int count, String amount) {
     return '$count unclassified legacy payment(s) ($amount) — Review';
   }
+
+  @override
+  String get studentAttendanceReport => 'Student Attendance Report';
+
+  @override
+  String get reportingPeriod => 'Reporting Period';
+
+  @override
+  String reportPeriodRange(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String get dailyAttendanceRecords => 'Daily Attendance Records';
+
+  @override
+  String get reportDate => 'Date';
+
+  @override
+  String get reportDay => 'Day';
+
+  @override
+  String reportGeneratedOn(String date) {
+    return 'Generated on $date';
+  }
+
+  @override
+  String reportPageOf(int current, int total) {
+    return 'Page $current of $total';
+  }
+
+  @override
+  String get changePeriod => 'Change Period';
+
+  @override
+  String get shareReport => 'Share Report';
+
+  @override
+  String get noAttendanceInPeriod =>
+      'No working days or attendance records in this period.';
+
+  @override
+  String get attendanceReportLoadError =>
+      'Could not load the attendance report. Please check your connection and try again.';
+
+  @override
+  String get institutionDetailsUnavailable =>
+      'Institution details could not be loaded.';
+
+  @override
+  String get studentHasNoClassForReport =>
+      'This student is not assigned to a class, so an attendance report cannot be generated.';
+
+  @override
+  String get pdfGenerationError => 'Could not create the PDF report.';
+
+  @override
+  String get reportShareError => 'Could not share the report.';
+
+  @override
+  String get studentBookProgressReport => 'Book Progress Report';
+
+  @override
+  String get reportAsOf => 'As of';
+
+  @override
+  String get progressSnapshotNote =>
+      'Shows current progress as recorded at the time above; this is not a reporting period.';
+
+  @override
+  String get reportTeacherBooksOnly =>
+      'Includes only the books assigned to you in this class.';
+
+  @override
+  String get reportBook => 'Book';
+
+  @override
+  String get reportProgress => 'Progress';
+
+  @override
+  String get lastUpdated => 'Last Updated';
+
+  @override
+  String get bookProgressReportLoadError =>
+      'Could not load book progress. Please check your connection and try again.';
+
+  @override
+  String get studentHasNoClassForProgressReport =>
+      'This student is not assigned to a class, so a progress report cannot be generated.';
+
+  @override
+  String get noAssignedBooksForStudentClass =>
+      'You are not assigned any books in this student\'s class.';
+
+  @override
+  String get studentFeeReport => 'Fee Report';
+
+  @override
+  String get reportBillingMonth => 'Billing Month';
+
+  @override
+  String get feeReportScopeNote =>
+      'Monthly fees count payments recorded for the billing month. One-time fees and all-time paid count all payments in the current class.';
+
+  @override
+  String get reportFeeType => 'Type';
+
+  @override
+  String get reportClassFee => 'Class Fee';
+
+  @override
+  String get reportPayableFee => 'Payable';
+
+  @override
+  String get monthlyTuition => 'Monthly Tuition';
+
+  @override
+  String get feeReportNoFeeSetup =>
+      'No fee is set up for this student\'s class.';
+
+  @override
+  String get noPaymentsInBillingMonth =>
+      'No payments recorded for this billing month.';
+
+  @override
+  String reportUnclassifiedPaymentsNote(int count, String amount) {
+    return '$count payment(s) this month ($amount) have no fee category and are counted toward the monthly fee.';
+  }
+
+  @override
+  String get studentHasNoClassForFeeReport =>
+      'This student is not assigned to a class, so a fee report cannot be generated.';
+
+  @override
+  String get feeReportLoadError =>
+      'Could not load fee records. Please check your connection and try again.';
+
+  @override
+  String get attendancePdf => 'Attendance PDF';
+
+  @override
+  String get bookProgressPdf => 'Book Progress PDF';
+
+  @override
+  String get feePdf => 'Fee PDF';
 }

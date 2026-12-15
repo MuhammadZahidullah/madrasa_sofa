@@ -5,6 +5,10 @@ import '../models/institution_request_model.dart';
 
 abstract class InstitutionRemoteDataSource {
   Future<List<InstitutionModel>> getInstitutions();
+
+  /// Reads a single institution document. Tenant users may read only their
+  /// own institution (enforced by Firestore rules). Returns null if missing.
+  Future<InstitutionModel?> getInstitutionById(String institutionId);
   Future<void> addInstitution({
     required String name,
     String? code,
@@ -53,6 +57,14 @@ class InstitutionRemoteDataSourceImpl implements InstitutionRemoteDataSource {
       (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
     );
     return institutions;
+  }
+
+  @override
+  Future<InstitutionModel?> getInstitutionById(String institutionId) async {
+    final doc =
+        await firestore.collection('institutions').doc(institutionId).get();
+    if (!doc.exists) return null;
+    return InstitutionModel.fromFirestore(doc);
   }
 
   @override

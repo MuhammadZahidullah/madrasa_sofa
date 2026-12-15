@@ -16,6 +16,17 @@ abstract class BookProgressRemoteDataSource {
   });
   Future<void> saveProgress(LessonProgress progress);
   Future<void> deleteProgress(String docId);
+
+  /// Server-only read of one student's progress in [classId] (optionally a
+  /// single [subjectId]). Throws on any failure (permission, network,
+  /// timeout) instead of returning cached or empty data. Used by reports.
+  /// Teachers must pass [subjectId]: their read rule requires the query to be
+  /// constrained to an authorized class + subject.
+  Future<List<LessonProgressModel>> getStudentProgressStrict({
+    required String classId,
+    required String studentId,
+    String? subjectId,
+  });
 }
 
 class BookProgressRemoteDataSourceImpl implements BookProgressRemoteDataSource {
@@ -157,5 +168,28 @@ class BookProgressRemoteDataSourceImpl implements BookProgressRemoteDataSource {
       throw StateError('Cannot delete lesson progress belonging to another institution');
     }
     await docRef.delete();
+  }
+
+  @override
+  Future<List<LessonProgressModel>> getStudentProgressStrict({
+    required String classId,
+    required String studentId,
+    String? subjectId,
+  }) async {
+    final instId = _requireInstitutionId();
+    Query<Map<String, dynamic>> query = _firestore
+        .collection(_collection)
+        .where('institutionId', isEqualTo: instId)
+        .where('classId', isEqualTo: classId)
+        .where('studentId', isEqualTo: studentId);
+    if (subjectId != null) {
+      query = query.where('subjectId', isEqualTo: subjectId);
+    }
+    final snapshot = await query
+        .get(const GetOptions(source: Source.server))
+        .timeout(const Duration(seconds: 15));
+    return snapshot.docs
+        .map((doc) => LessonProgressModel.fromFirestore(doc))
+        .toList();
   }
 }

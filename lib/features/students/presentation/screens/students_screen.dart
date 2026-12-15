@@ -8,6 +8,9 @@ import '../../../classes/domain/entities/madrasa_class.dart';
 import '../../../classes/presentation/providers/madrasa_class_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import 'add_edit_student_screen.dart';
+import '../../../attendance/presentation/screens/student_attendance_report_screen.dart';
+import '../../../books/presentation/screens/student_book_progress_report_screen.dart';
+import '../../../fees/presentation/screens/student_fee_report_screen.dart';
 
 class StudentsScreen extends StatefulWidget {
   final String? classId;
@@ -106,6 +109,13 @@ class _StudentsScreenState extends State<StudentsScreen> {
         );
       }
     }
+  }
+
+  /// Attendance reports are for Admins and Teachers; the students listed here
+  /// are already limited to those the user may read (Firestore rules).
+  bool _canViewAttendanceReport(BuildContext context) {
+    final user = Provider.of<AuthProvider>(context, listen: false).appUser;
+    return user != null && (user.isAdmin || user.isTeacher);
   }
 
   String _getLocalizedClassName(
@@ -470,6 +480,109 @@ class _StudentsScreenState extends State<StudentsScreen> {
     );
   }
 
+  /// Labeled report actions. They wrap onto further lines on narrow screens
+  /// and follow the ambient text direction (RTL for Urdu/Arabic).
+  /// Access is unchanged: attendance and book progress for admins and
+  /// teachers; the fee report for admins only, once the class is loaded.
+  List<Widget> _buildReportActions(
+    BuildContext context,
+    Student student,
+    MadrasaClassProvider classProvider,
+    AppLocalizations l10n,
+    bool isAdmin,
+  ) {
+    if (!_canViewAttendanceReport(context) || student.classId.isEmpty) {
+      return const [];
+    }
+    final cls = classProvider.getClassById(student.classId);
+    final className =
+        cls != null ? _getLocalizedClassName(context, cls) : student.classId;
+    return [
+      const SizedBox(height: 10),
+      Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          _reportAction(
+            key: ValueKey('attendance-pdf-${student.id}'),
+            icon: Icons.picture_as_pdf_outlined,
+            label: l10n.attendancePdf,
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => StudentAttendanceReportScreen(
+                  student: student,
+                  className: className,
+                ),
+              ),
+            ),
+          ),
+          _reportAction(
+            key: ValueKey('book-progress-pdf-${student.id}'),
+            icon: Icons.menu_book_outlined,
+            label: l10n.bookProgressPdf,
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => StudentBookProgressReportScreen(
+                  student: student,
+                  className: className,
+                ),
+              ),
+            ),
+          ),
+          // Fee report: admins only, and only once the class (with its fee
+          // settings) is loaded, so amounts match the Fees screen.
+          if (isAdmin && cls != null)
+            _reportAction(
+              key: ValueKey('fee-pdf-${student.id}'),
+              icon: Icons.receipt_long_outlined,
+              label: l10n.feePdf,
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => StudentFeeReportScreen(
+                    student: student,
+                    className: className,
+                    classMonthlyFee: cls.monthlyFee,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ];
+  }
+
+  Widget _reportAction({
+    required Key key,
+    required IconData icon,
+    required String label,
+    required VoidCallback onPressed,
+  }) {
+    return OutlinedButton.icon(
+      key: key,
+      onPressed: onPressed,
+      icon: Icon(icon, size: 18),
+      // The button already wraps its label in a Flexible, so a long
+      // translation wraps inside the button instead of overflowing.
+      label: Text(label, softWrap: true),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppTheme.primaryColor,
+        side: BorderSide(
+          color: AppTheme.primaryColor.withValues(alpha: 0.4),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        minimumSize: const Size(0, 36),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        visualDensity: VisualDensity.compact,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+      ),
+    );
+  }
+
   Widget _buildStudentCard(
     BuildContext context,
     Student student,
@@ -521,12 +634,12 @@ class _StudentsScreenState extends State<StudentsScreen> {
                     children: [
                       Text(
                         student.name,
+                        key: ValueKey('student-name-${student.id}'),
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        softWrap: true,
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -608,6 +721,13 @@ class _StudentsScreenState extends State<StudentsScreen> {
                 if (student.accountStatus == 'pending')
                   _buildAccountStatusPill(student.accountStatus, l10n),
               ],
+            ),
+            ..._buildReportActions(
+              context,
+              student,
+              classProvider,
+              l10n,
+              isAdmin,
             ),
           ],
         ),

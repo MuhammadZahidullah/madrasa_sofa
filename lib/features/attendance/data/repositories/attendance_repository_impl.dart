@@ -4,7 +4,8 @@ import '../../domain/repositories/attendance_repository.dart';
 import '../datasources/attendance_remote_data_source.dart';
 import '../models/attendance_model.dart';
 
-class AttendanceRepositoryImpl implements AttendanceRepository {
+class AttendanceRepositoryImpl
+    implements AttendanceRepository, StrictAttendanceRangeRepository {
   final AttendanceRemoteDataSource remoteDataSource;
 
   AttendanceRepositoryImpl({required this.remoteDataSource});
@@ -42,6 +43,19 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
     String endDateKey,
   ) async {
     return await remoteDataSource.getAttendanceForClassAndDateRange(
+      classId,
+      startDateKey,
+      endDateKey,
+    );
+  }
+
+  @override
+  Future<List<Attendance>> getAttendanceForClassAndDateRangeStrict(
+    String classId,
+    String startDateKey,
+    String endDateKey,
+  ) async {
+    return await remoteDataSource.getAttendanceForClassAndDateRangeStrict(
       classId,
       startDateKey,
       endDateKey,

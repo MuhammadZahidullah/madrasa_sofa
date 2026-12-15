@@ -3756,6 +3756,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} unclassified legacy payment(s) ({amount}) — Review'**
   String unclassifiedLegacyPaymentsNotice(int count, String amount);
+
+  /// No description provided for @studentAttendanceReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Student Attendance Report'**
+  String get studentAttendanceReport;
+
+  /// No description provided for @reportingPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Reporting Period'**
+  String get reportingPeriod;
+
+  /// No description provided for @reportPeriodRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String reportPeriodRange(String start, String end);
+
+  /// No description provided for @dailyAttendanceRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Attendance Records'**
+  String get dailyAttendanceRecords;
+
+  /// No description provided for @reportDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get reportDate;
+
+  /// No description provided for @reportDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get reportDay;
+
+  /// No description provided for @reportGeneratedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated on {date}'**
+  String reportGeneratedOn(String date);
+
+  /// No description provided for @reportPageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} of {total}'**
+  String reportPageOf(int current, int total);
+
+  /// No description provided for @changePeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Period'**
+  String get changePeriod;
+
+  /// No description provided for @shareReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Report'**
+  String get shareReport;
+
+  /// No description provided for @noAttendanceInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'No working days or attendance records in this period.'**
+  String get noAttendanceInPeriod;
+
+  /// No description provided for @attendanceReportLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the attendance report. Please check your connection and try again.'**
+  String get attendanceReportLoadError;
+
+  /// No description provided for @institutionDetailsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Institution details could not be loaded.'**
+  String get institutionDetailsUnavailable;
+
+  /// No description provided for @studentHasNoClassForReport.
+  ///
+  /// In en, this message translates to:
+  /// **'This student is not assigned to a class, so an attendance report cannot be generated.'**
+  String get studentHasNoClassForReport;
+
+  /// No description provided for @pdfGenerationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create the PDF report.'**
+  String get pdfGenerationError;
+
+  /// No description provided for @reportShareError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share the report.'**
+  String get reportShareError;
+
+  /// No description provided for @studentBookProgressReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Book Progress Report'**
+  String get studentBookProgressReport;
+
+  /// No description provided for @reportAsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'As of'**
+  String get reportAsOf;
+
+  /// No description provided for @progressSnapshotNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows current progress as recorded at the time above; this is not a reporting period.'**
+  String get progressSnapshotNote;
+
+  /// No description provided for @reportTeacherBooksOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes only the books assigned to you in this class.'**
+  String get reportTeacherBooksOnly;
+
+  /// No description provided for @reportBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get reportBook;
+
+  /// No description provided for @reportProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get reportProgress;
+
+  /// No description provided for @lastUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Updated'**
+  String get lastUpdated;
+
+  /// No description provided for @bookProgressReportLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load book progress. Please check your connection and try again.'**
+  String get bookProgressReportLoadError;
+
+  /// No description provided for @studentHasNoClassForProgressReport.
+  ///
+  /// In en, this message translates to:
+  /// **'This student is not assigned to a class, so a progress report cannot be generated.'**
+  String get studentHasNoClassForProgressReport;
+
+  /// No description provided for @noAssignedBooksForStudentClass.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not assigned any books in this student\'s class.'**
+  String get noAssignedBooksForStudentClass;
+
+  /// No description provided for @studentFeeReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee Report'**
+  String get studentFeeReport;
+
+  /// No description provided for @reportBillingMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing Month'**
+  String get reportBillingMonth;
+
+  /// No description provided for @feeReportScopeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly fees count payments recorded for the billing month. One-time fees and all-time paid count all payments in the current class.'**
+  String get feeReportScopeNote;
+
+  /// No description provided for @reportFeeType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get reportFeeType;
+
+  /// No description provided for @reportClassFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Class Fee'**
+  String get reportClassFee;
+
+  /// No description provided for @reportPayableFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Payable'**
+  String get reportPayableFee;
+
+  /// No description provided for @monthlyTuition.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Tuition'**
+  String get monthlyTuition;
+
+  /// No description provided for @feeReportNoFeeSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'No fee is set up for this student\'s class.'**
+  String get feeReportNoFeeSetup;
+
+  /// No description provided for @noPaymentsInBillingMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments recorded for this billing month.'**
+  String get noPaymentsInBillingMonth;
+
+  /// No description provided for @reportUnclassifiedPaymentsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} payment(s) this month ({amount}) have no fee category and are counted toward the monthly fee.'**
+  String reportUnclassifiedPaymentsNote(int count, String amount);
+
+  /// No description provided for @studentHasNoClassForFeeReport.
+  ///
+  /// In en, this message translates to:
+  /// **'This student is not assigned to a class, so a fee report cannot be generated.'**
+  String get studentHasNoClassForFeeReport;
+
+  /// No description provided for @feeReportLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load fee records. Please check your connection and try again.'**
+  String get feeReportLoadError;
+
+  /// No description provided for @attendancePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance PDF'**
+  String get attendancePdf;
+
+  /// No description provided for @bookProgressPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Book Progress PDF'**
+  String get bookProgressPdf;
+
+  /// No description provided for @feePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee PDF'**
+  String get feePdf;
 }
 
 class _AppLocalizationsDelegate
