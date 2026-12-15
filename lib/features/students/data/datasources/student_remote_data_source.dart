@@ -3,6 +3,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:madrasa_soffa/features/auth/data/models/app_user_model.dart';
+import 'package:madrasa_soffa/features/auth/data/datasources/account_management_remote_data_source.dart';
+import 'package:madrasa_soffa/features/auth/domain/repositories/account_management_repository.dart';
 import '../models/student_model.dart';
 
 typedef SecondaryAuthCreator = Future<FirebaseAuth> Function(String appName);
@@ -13,6 +15,9 @@ abstract class StudentRemoteDataSource {
   Future<StudentModel> getStudentById(String id);
   Future<void> addStudent(StudentModel student);
   Future<void> updateStudent(StudentModel student);
+
+  /// Soft delete: deactivates the student account on the server. The profile
+  /// and all attendance, marks and fee history are kept.
   Future<void> deleteStudent(String id);
   Future<void> createStudentWithAccount({
     required StudentModel student,
@@ -30,12 +35,15 @@ class StudentRemoteDataSourceImpl implements StudentRemoteDataSource {
   final FirebaseFirestore firestore;
   final SecondaryAuthCreator? secondaryAuthCreator;
   final String? Function()? institutionIdResolver;
+  final AccountManagementRemoteDataSource accountManagement;
 
   StudentRemoteDataSourceImpl({
     required this.firestore,
     this.secondaryAuthCreator,
     this.institutionIdResolver,
-  });
+    AccountManagementRemoteDataSource? accountManagement,
+  }) : accountManagement =
+           accountManagement ?? AccountManagementRemoteDataSourceImpl();
 
   String _requireInstitutionId() {
     final id = institutionIdResolver != null ? institutionIdResolver!() : null;
@@ -151,7 +159,9 @@ class StudentRemoteDataSourceImpl implements StudentRemoteDataSource {
       'phone': student.phone,
       'address': student.address,
       'email': student.email,
-      'isActive': student.isActive,
+      // isActive is intentionally not written here. Account status is changed
+      // only through the setAccountStatus Cloud Function, which keeps
+      // students/, users/ and Firebase Auth in sync.
       'institutionId': instId,
     };
     if (student.customMonthlyFee != null) {
@@ -162,18 +172,13 @@ class StudentRemoteDataSourceImpl implements StudentRemoteDataSource {
 
   @override
   Future<void> deleteStudent(String id) async {
-    final instId = _requireInstitutionId();
-    final docRef = firestore.collection('students').doc(id);
-    final doc = await docRef.get();
-    if (!doc.exists) {
-      return;
-    }
-    final existingData = doc.data() as Map<String, dynamic>? ?? {};
-    final docInstitutionId = existingData['institutionId'] as String?;
-    if (docInstitutionId != instId) {
-      throw StateError('Cannot delete student belonging to another institution');
-    }
-    await docRef.delete();
+    _requireInstitutionId();
+    // The server verifies the caller is an Admin of the student's institution.
+    await accountManagement.setAccountStatus(
+      type: ManagedAccountType.student,
+      id: id,
+      isActive: false,
+    );
   }
 
   Future<FirebaseAuth> _defaultSecondaryAuthCreator(String appName) async {
@@ -490,7 +495,9 @@ class StudentRemoteDataSourceImpl implements StudentRemoteDataSource {
         name: student.name,
         email: email,
         role: 'student',
-        isActive: true,
+        // Mirror the student profile so a deactivated student is not given an
+        // active login when their pending admission is approved.
+        isActive: student.isActive,
         studentId: student.id,
         classId: student.classId,
         institutionId: instId,

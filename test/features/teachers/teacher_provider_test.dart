@@ -9,7 +9,6 @@ import 'package:madrasa_soffa/features/teachers/domain/usecases/delete_teacher.d
 import 'package:madrasa_soffa/features/teachers/domain/usecases/create_teacher_with_account.dart';
 import 'package:madrasa_soffa/features/teachers/presentation/providers/teacher_provider.dart';
 import 'package:madrasa_soffa/features/teaching_assignments/domain/entities/teaching_assignment.dart';
-import 'package:madrasa_soffa/features/teaching_assignments/domain/repositories/teaching_assignment_repository.dart';
 
 class MockTeacherRepository implements TeacherRepository {
   final List<Teacher> teachers = [];
@@ -63,32 +62,19 @@ class MockTeacherRepository implements TeacherRepository {
   }
 }
 
-class MockTeachingAssignmentRepository implements TeachingAssignmentRepository {
-  @override
-  Future<List<TeachingAssignment>> getAssignmentsByTeacher(String teacherId) async => [];
-
-  @override
-  Future<void> saveTeacherAssignments(String teacherId, List<TeachingAssignment> assignments) async {}
-
-  @override
-  Future<void> deleteAssignmentsByTeacher(String teacherId) async {}
-}
-
 void main() {
   group('TeacherProvider createTeacherWithAccount Tests', () {
     late MockTeacherRepository mockTeacherRepo;
-    late MockTeachingAssignmentRepository mockAssignmentRepo;
     late TeacherProvider teacherProvider;
 
     setUp(() {
       mockTeacherRepo = MockTeacherRepository();
-      mockAssignmentRepo = MockTeachingAssignmentRepository();
 
       teacherProvider = TeacherProvider(
         getTeachers: GetTeachers(mockTeacherRepo),
         addTeacher: AddTeacher(mockTeacherRepo),
         updateTeacher: UpdateTeacher(mockTeacherRepo),
-        deleteTeacher: DeleteTeacher(mockTeacherRepo, mockAssignmentRepo),
+        deleteTeacher: DeleteTeacher(mockTeacherRepo),
         createTeacherWithAccount: CreateTeacherWithAccount(mockTeacherRepo),
       );
     });
@@ -193,7 +179,7 @@ void main() {
         getTeachers: GetTeachers(permissionDeniedRepo),
         addTeacher: AddTeacher(permissionDeniedRepo),
         updateTeacher: UpdateTeacher(permissionDeniedRepo),
-        deleteTeacher: DeleteTeacher(permissionDeniedRepo, mockAssignmentRepo),
+        deleteTeacher: DeleteTeacher(permissionDeniedRepo),
         createTeacherWithAccount: CreateTeacherWithAccount(permissionDeniedRepo),
       );
 
@@ -224,7 +210,7 @@ void main() {
         getTeachers: GetTeachers(uncertainRepo),
         addTeacher: AddTeacher(uncertainRepo),
         updateTeacher: UpdateTeacher(uncertainRepo),
-        deleteTeacher: DeleteTeacher(uncertainRepo, mockAssignmentRepo),
+        deleteTeacher: DeleteTeacher(uncertainRepo),
         createTeacherWithAccount: CreateTeacherWithAccount(uncertainRepo),
       );
 

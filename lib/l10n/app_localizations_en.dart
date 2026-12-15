@@ -2083,4 +2083,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feePdf => 'Fee PDF';
+
+  @override
+  String get deactivate => 'Deactivate';
+
+  @override
+  String get reactivate => 'Reactivate';
+
+  @override
+  String get deletePermanently => 'Delete permanently';
+
+  @override
+  String get deactivateTeacherTitle => 'Deactivate Teacher';
+
+  @override
+  String deactivateTeacherConfirmation(String name) {
+    return '$name will be signed out and lose access to all classes. Their attendance, marks and progress records are kept, and you can reactivate the account later.';
+  }
+
+  @override
+  String get teacherDeactivatedSuccess => 'Teacher deactivated';
+
+  @override
+  String get deactivateStudentTitle => 'Deactivate Student';
+
+  @override
+  String deactivateStudentConfirmation(String name) {
+    return '$name will be signed out and can no longer use the app. Attendance, marks and fee records are kept, and you can reactivate the account later.';
+  }
+
+  @override
+  String get studentDeactivatedSuccess => 'Student deactivated';
+
+  @override
+  String get reactivateAccountTitle => 'Reactivate Account';
+
+  @override
+  String reactivateAccountConfirmation(String name) {
+    return 'Reactivate $name? They will be able to sign in again.';
+  }
+
+  @override
+  String get accountReactivatedSuccess => 'Account reactivated';
+
+  @override
+  String get permanentDeleteTitle => 'Delete Permanently';
+
+  @override
+  String permanentDeleteWarning(String name) {
+    return 'This permanently deletes $name\'s profile and login. It cannot be undone. Accounts with attendance, marks, fee or progress records cannot be deleted; keep them deactivated instead.';
+  }
+
+  @override
+  String typeNameToConfirm(String name) {
+    return 'Type \"$name\" to confirm';
+  }
+
+  @override
+  String get accountPermanentlyDeletedSuccess => 'Account permanently deleted';
+
+  @override
+  String get accountHasHistoryError =>
+      'This account has attendance, marks, fee or progress records and cannot be permanently deleted. Keep it deactivated.';
+
+  @override
+  String get accountMustBeDeactivatedError =>
+      'Deactivate the account before deleting it permanently.';
+
+  @override
+  String get accountNotFoundError => 'Account not found in your institution.';
+
+  @override
+  String get accountActionFailed =>
+      'Could not update the account. Check your connection and try again.';
 }

@@ -820,5 +820,60 @@
   "feeReportLoadError": "Could not load fee records. Please check your connection and try again.",
   "attendancePdf": "Attendance PDF",
   "bookProgressPdf": "Book Progress PDF",
-  "feePdf": "Fee PDF"
+  "feePdf": "Fee PDF",
+  "deactivate": "Deactivate",
+  "reactivate": "Reactivate",
+  "deletePermanently": "Delete permanently",
+  "deactivateTeacherTitle": "Deactivate Teacher",
+  "deactivateTeacherConfirmation": "{name} will be signed out and lose access to all classes. Their attendance, marks and progress records are kept, and you can reactivate the account later.",
+  "@deactivateTeacherConfirmation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "teacherDeactivatedSuccess": "Teacher deactivated",
+  "deactivateStudentTitle": "Deactivate Student",
+  "deactivateStudentConfirmation": "{name} will be signed out and can no longer use the app. Attendance, marks and fee records are kept, and you can reactivate the account later.",
+  "@deactivateStudentConfirmation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "studentDeactivatedSuccess": "Student deactivated",
+  "reactivateAccountTitle": "Reactivate Account",
+  "reactivateAccountConfirmation": "Reactivate {name}? They will be able to sign in again.",
+  "@reactivateAccountConfirmation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountReactivatedSuccess": "Account reactivated",
+  "permanentDeleteTitle": "Delete Permanently",
+  "permanentDeleteWarning": "This permanently deletes {name}'s profile and login. It cannot be undone. Accounts with attendance, marks, fee or progress records cannot be deleted; keep them deactivated instead.",
+  "@permanentDeleteWarning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "typeNameToConfirm": "Type \"{name}\" to confirm",
+  "@typeNameToConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountPermanentlyDeletedSuccess": "Account permanently deleted",
+  "accountHasHistoryError": "This account has attendance, marks, fee or progress records and cannot be permanently deleted. Keep it deactivated.",
+  "accountMustBeDeactivatedError": "Deactivate the account before deleting it permanently.",
+  "accountNotFoundError": "Account not found in your institution.",
+  "accountActionFailed": "Could not update the account. Check your connection and try again."
 }

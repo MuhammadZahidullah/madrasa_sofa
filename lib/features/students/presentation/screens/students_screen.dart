@@ -7,6 +7,7 @@ import '../providers/student_provider.dart';
 import '../../../classes/domain/entities/madrasa_class.dart';
 import '../../../classes/presentation/providers/madrasa_class_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../auth/presentation/widgets/account_action_dialogs.dart';
 import 'add_edit_student_screen.dart';
 import '../../../attendance/presentation/screens/student_attendance_report_screen.dart';
 import '../../../books/presentation/screens/student_book_progress_report_screen.dart';
@@ -58,57 +59,83 @@ class _StudentsScreenState extends State<StudentsScreen> {
     super.dispose();
   }
 
-  Future<void> _confirmDelete(BuildContext context, Student student) async {
+  Future<void> _confirmDeactivate(BuildContext context, Student student) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(l10n.deleteStudentTitle),
-        content: Text(l10n.deleteStudentConfirmation(student.name)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.cancel),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-              elevation: 0,
-            ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.delete),
-          ),
-        ],
+    final confirmed = await showDeactivateAccountDialog(
+      context,
+      title: l10n.deactivateStudentTitle,
+      message: l10n.deactivateStudentConfirmation(student.name),
+    );
+    if (!confirmed || !context.mounted) return;
+
+    // "Delete" is a soft deactivation: attendance, marks and fees are kept.
+    final provider = Provider.of<StudentProvider>(context, listen: false);
+    final success = await provider.deleteStudent(student.id);
+    if (!context.mounted) return;
+    _showAccountResult(
+      context,
+      success: success,
+      successMessage: l10n.studentDeactivatedSuccess,
+      error: provider.error,
+    );
+  }
+
+  Future<void> _confirmReactivate(BuildContext context, Student student) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showReactivateAccountDialog(
+      context,
+      name: student.name,
+    );
+    if (!confirmed || !context.mounted) return;
+
+    final provider = Provider.of<StudentProvider>(context, listen: false);
+    final success = await provider.setStudentActive(student.id, true);
+    if (!context.mounted) return;
+    _showAccountResult(
+      context,
+      success: success,
+      successMessage: l10n.accountReactivatedSuccess,
+      error: provider.error,
+    );
+  }
+
+  Future<void> _confirmPermanentDelete(
+    BuildContext context,
+    Student student,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showPermanentDeleteDialog(
+      context,
+      name: student.name,
+    );
+    if (!confirmed || !context.mounted) return;
+
+    final provider = Provider.of<StudentProvider>(context, listen: false);
+    final success = await provider.permanentlyDeleteStudent(student.id);
+    if (!context.mounted) return;
+    _showAccountResult(
+      context,
+      success: success,
+      successMessage: l10n.accountPermanentlyDeletedSuccess,
+      error: provider.error,
+    );
+  }
+
+  void _showAccountResult(
+    BuildContext context, {
+    required bool success,
+    required String successMessage,
+    required String? error,
+  }) {
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          success ? successMessage : accountActionErrorMessage(l10n, error),
+        ),
+        backgroundColor: success ? AppTheme.primaryColor : Colors.redAccent,
       ),
     );
-
-    if (confirmed == true && context.mounted) {
-      final provider = Provider.of<StudentProvider>(context, listen: false);
-      final success = await provider.deleteStudent(student.id);
-
-      if (!context.mounted) return;
-
-      if (success) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.studentDeletedSuccess),
-            backgroundColor: AppTheme.primaryColor,
-          ),
-        );
-      } else if (provider.error != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(provider.error!),
-            backgroundColor: Colors.redAccent,
-          ),
-        );
-      }
-    }
   }
 
   /// Attendance reports are for Admins and Teachers; the students listed here
@@ -667,15 +694,38 @@ class _StudentsScreenState extends State<StudentsScreen> {
                     ),
                   ),
                 ),
-                if (isAdmin) ...[
+                if (isAdmin && student.isActive) ...[
                   const SizedBox(width: 4),
                   IconButton(
-                    icon: const Icon(Icons.delete_outline, size: 20),
-                    color: Colors.redAccent,
-                    tooltip: l10n.delete,
+                    key: const Key('deactivateStudentButton'),
+                    icon: const Icon(Icons.person_off_outlined, size: 20),
+                    color: Colors.orange.shade800,
+                    tooltip: l10n.deactivate,
                     constraints: const BoxConstraints(),
                     padding: const EdgeInsets.all(6),
-                    onPressed: () => _confirmDelete(context, student),
+                    onPressed: () => _confirmDeactivate(context, student),
+                  ),
+                ],
+                if (isAdmin && !student.isActive) ...[
+                  const SizedBox(width: 4),
+                  IconButton(
+                    key: const Key('reactivateStudentButton'),
+                    icon: const Icon(Icons.restart_alt, size: 20),
+                    color: AppTheme.primaryColor,
+                    tooltip: l10n.reactivate,
+                    constraints: const BoxConstraints(),
+                    padding: const EdgeInsets.all(6),
+                    onPressed: () => _confirmReactivate(context, student),
+                  ),
+                  const SizedBox(width: 4),
+                  IconButton(
+                    key: const Key('permanentDeleteStudentButton'),
+                    icon: const Icon(Icons.delete_forever_outlined, size: 20),
+                    color: Colors.redAccent,
+                    tooltip: l10n.deletePermanently,
+                    constraints: const BoxConstraints(),
+                    padding: const EdgeInsets.all(6),
+                    onPressed: () => _confirmPermanentDelete(context, student),
                   ),
                 ],
               ],

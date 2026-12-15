@@ -2064,4 +2064,76 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get feePdf => 'الرسوم PDF';
+
+  @override
+  String get deactivate => 'تعطيل';
+
+  @override
+  String get reactivate => 'إعادة التفعيل';
+
+  @override
+  String get deletePermanently => 'حذف نهائي';
+
+  @override
+  String get deactivateTeacherTitle => 'تعطيل المعلم';
+
+  @override
+  String deactivateTeacherConfirmation(String name) {
+    return 'سيتم تسجيل خروج $name وسيفقد الوصول إلى جميع الفصول. ستُحفظ سجلات الحضور والدرجات والتقدم، ويمكنك إعادة تفعيل الحساب لاحقًا.';
+  }
+
+  @override
+  String get teacherDeactivatedSuccess => 'تم تعطيل المعلم';
+
+  @override
+  String get deactivateStudentTitle => 'تعطيل الطالب';
+
+  @override
+  String deactivateStudentConfirmation(String name) {
+    return 'سيتم تسجيل خروج $name ولن يتمكن من استخدام التطبيق. ستُحفظ سجلات الحضور والدرجات والرسوم، ويمكنك إعادة تفعيل الحساب لاحقًا.';
+  }
+
+  @override
+  String get studentDeactivatedSuccess => 'تم تعطيل الطالب';
+
+  @override
+  String get reactivateAccountTitle => 'إعادة تفعيل الحساب';
+
+  @override
+  String reactivateAccountConfirmation(String name) {
+    return 'هل تريد إعادة تفعيل $name؟ سيتمكن من تسجيل الدخول مرة أخرى.';
+  }
+
+  @override
+  String get accountReactivatedSuccess => 'تمت إعادة تفعيل الحساب';
+
+  @override
+  String get permanentDeleteTitle => 'حذف نهائي';
+
+  @override
+  String permanentDeleteWarning(String name) {
+    return 'سيؤدي هذا إلى حذف ملف $name وحساب الدخول نهائيًا، ولا يمكن التراجع عنه. لا يمكن حذف الحسابات التي لها سجلات حضور أو درجات أو رسوم أو تقدم؛ أبقها معطلة بدلًا من ذلك.';
+  }
+
+  @override
+  String typeNameToConfirm(String name) {
+    return 'اكتب \"$name\" للتأكيد';
+  }
+
+  @override
+  String get accountPermanentlyDeletedSuccess => 'تم حذف الحساب نهائيًا';
+
+  @override
+  String get accountHasHistoryError =>
+      'لهذا الحساب سجلات حضور أو درجات أو رسوم أو تقدم، لذا لا يمكن حذفه نهائيًا. أبقه معطلًا.';
+
+  @override
+  String get accountMustBeDeactivatedError => 'عطّل الحساب قبل حذفه نهائيًا.';
+
+  @override
+  String get accountNotFoundError => 'الحساب غير موجود في مؤسستك.';
+
+  @override
+  String get accountActionFailed =>
+      'تعذّر تحديث الحساب. تحقق من اتصالك وحاول مرة أخرى.';
 }
