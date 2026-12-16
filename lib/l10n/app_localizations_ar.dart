@@ -2141,8 +2141,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleteMyAccount => 'حذف حسابي';
 
   @override
-  String get deleteMyAccountSubtitle =>
-      'اطلب الحذف النهائي لحسابك وبياناتك الشخصية';
+  String get deleteMyAccountSubtitle => 'افتح صفحة طلب حذف الحساب في المتصفح';
+
+  @override
+  String get deleteAccountPageOpenFailed =>
+      'تعذّر فتح صفحة حذف الحساب. افتح muhammadzahidullah.github.io/madrasa_sofa/delete-account في المتصفح.';
 
   @override
   String get deleteAccountDialogTitle => 'هل تريد حذف حسابك؟';

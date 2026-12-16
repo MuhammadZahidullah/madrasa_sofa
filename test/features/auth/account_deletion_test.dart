@@ -413,4 +413,61 @@ void main() {
       expect(repo.watchedInstitutions.length, 2);
     });
   });
+
+  group('AccountDeletionLinkTile', () {
+    for (final locale in const [Locale('en'), Locale('ur'), Locale('ar')]) {
+      testWidgets('opens the deletion page (${locale.languageCode})',
+          (tester) async {
+        final opened = <Uri>[];
+        late AppLocalizations l10n;
+        await tester.pumpWidget(host(
+          locale,
+          Scaffold(
+            body: Builder(builder: (context) {
+              l10n = AppLocalizations.of(context)!;
+              return AccountDeletionLinkTile(
+                launcher: (uri) async {
+                  opened.add(uri);
+                  return true;
+                },
+              );
+            }),
+          ),
+        ));
+        await tester.pumpAndSettle();
+
+        expect(find.text(l10n.deleteMyAccount), findsOneWidget);
+        expect(find.text(l10n.deleteMyAccountSubtitle), findsOneWidget);
+        await tester.tap(find.byKey(const Key('deleteMyAccountTile')));
+        await tester.pumpAndSettle();
+
+        expect(opened, [
+          Uri.parse(
+              'https://muhammadzahidullah.github.io/madrasa_sofa/delete-account/'),
+        ]);
+        expect(find.byType(SnackBar), findsNothing);
+      });
+
+      testWidgets(
+          'shows a localized error when the page cannot be opened '
+          '(${locale.languageCode})', (tester) async {
+        late AppLocalizations l10n;
+        await tester.pumpWidget(host(
+          locale,
+          Scaffold(
+            body: Builder(builder: (context) {
+              l10n = AppLocalizations.of(context)!;
+              return AccountDeletionLinkTile(launcher: (_) async => false);
+            }),
+          ),
+        ));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const Key('deleteMyAccountTile')));
+        await tester.pump();
+
+        expect(find.text(l10n.deleteAccountPageOpenFailed), findsOneWidget);
+      });
+    }
+  });
 }

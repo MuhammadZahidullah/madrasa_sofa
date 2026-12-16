@@ -20,7 +20,6 @@ import 'package:madrasa_soffa/features/attendance/presentation/screens/admin_att
 import 'package:madrasa_soffa/features/books/presentation/screens/admin_book_progress_screen.dart';
 import 'package:madrasa_soffa/features/fees/presentation/screens/admin_fees_screen.dart';
 import 'package:madrasa_soffa/features/auth/presentation/screens/profile_screen.dart';
-import 'package:madrasa_soffa/features/auth/presentation/screens/account_deletion_requests_screen.dart';
 import 'package:madrasa_soffa/features/dashboard/presentation/screens/admin_activities_screen.dart';
 import 'package:madrasa_soffa/features/calendar/presentation/screens/calendar_screen.dart';
 import 'package:madrasa_soffa/features/students/presentation/providers/student_provider.dart';
@@ -326,22 +325,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
                   context,
                   MaterialPageRoute(
                     builder: (_) => const PendingStudentsScreen(),
-                  ),
-                ),
-              ),
-              ManagementTile(
-                title: l10n.accountDeletionRequests,
-                subtitle: l10n.accountDeletionRequestsSubtitle,
-                icon: Icons.person_remove_outlined,
-                iconColor: Colors.redAccent,
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => AccountDeletionRequestsScreen(
-                      institutionId: context
-                          .read<AuthProvider>()
-                          .currentInstitutionId,
-                    ),
                   ),
                 ),
               ),

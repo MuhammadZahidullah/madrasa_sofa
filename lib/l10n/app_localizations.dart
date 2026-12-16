@@ -4132,8 +4132,14 @@ abstract class AppLocalizations {
   /// No description provided for @deleteMyAccountSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Request permanent deletion of your account and personal details'**
+  /// **'Open the account deletion request page in your browser'**
   String get deleteMyAccountSubtitle;
+
+  /// No description provided for @deleteAccountPageOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the account deletion page. Visit muhammadzahidullah.github.io/madrasa_sofa/delete-account in your browser.'**
+  String get deleteAccountPageOpenFailed;
 
   /// No description provided for @deleteAccountDialogTitle.
   ///

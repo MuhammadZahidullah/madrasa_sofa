@@ -2162,7 +2162,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteMyAccountSubtitle =>
-      'Request permanent deletion of your account and personal details';
+      'Open the account deletion request page in your browser';
+
+  @override
+  String get deleteAccountPageOpenFailed =>
+      'Could not open the account deletion page. Visit muhammadzahidullah.github.io/madrasa_sofa/delete-account in your browser.';
 
   @override
   String get deleteAccountDialogTitle => 'Delete your account?';

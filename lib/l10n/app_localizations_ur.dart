@@ -2178,7 +2178,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get deleteMyAccountSubtitle =>
-      'اپنے اکاؤنٹ اور ذاتی معلومات کو مستقل طور پر حذف کرنے کی درخواست دیں';
+      'اکاؤنٹ حذف کرنے کی درخواست کا صفحہ اپنے براؤزر میں کھولیں';
+
+  @override
+  String get deleteAccountPageOpenFailed =>
+      'اکاؤنٹ حذف کرنے کا صفحہ نہیں کھل سکا۔ اپنے براؤزر میں muhammadzahidullah.github.io/madrasa_sofa/delete-account کھولیں۔';
 
   @override
   String get deleteAccountDialogTitle =>

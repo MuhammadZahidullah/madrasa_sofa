@@ -5,7 +5,6 @@ import 'package:madrasa_soffa/core/theme/app_theme.dart';
 import 'package:madrasa_soffa/features/auth/presentation/providers/auth_provider.dart';
 import 'package:madrasa_soffa/features/auth/presentation/widgets/logout_confirmation_dialog.dart';
 import 'package:madrasa_soffa/features/auth/presentation/screens/profile_screen.dart';
-import 'package:madrasa_soffa/features/auth/presentation/screens/account_deletion_requests_screen.dart';
 import 'package:madrasa_soffa/features/institutions/presentation/screens/institutions_screen.dart';
 import 'package:madrasa_soffa/features/institutions/presentation/screens/institution_requests_screen.dart';
 import 'package:madrasa_soffa/l10n/app_localizations.dart';
@@ -362,20 +361,6 @@ class SuperAdminDashboard extends StatelessWidget {
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => const InstitutionRequestsScreen(),
-                            ),
-                          );
-                        },
-                      ),
-                      _buildCard(
-                        context: context,
-                        icon: Icons.person_remove_outlined,
-                        title: l10n.accountDeletionRequests,
-                        accentColor: Colors.redAccent,
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  const AccountDeletionRequestsScreen(),
                             ),
                           );
                         },

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:madrasa_soffa/core/theme/app_theme.dart';
 import 'package:madrasa_soffa/features/auth/domain/repositories/account_management_repository.dart';
 import 'package:madrasa_soffa/l10n/app_localizations.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Maps an account lifecycle error code to a localized message. Unknown
 /// errors are returned unchanged so existing error reporting is preserved.
@@ -273,4 +274,59 @@ Future<bool> showCompleteDeletionDialog(
     ),
   );
   return confirmed == true;
+}
+
+/// Public page where any signed-in user (Admin, Teacher, Student or Super
+/// Admin) requests account deletion. V1 handles these requests manually.
+const String accountDeletionRequestUrl =
+    'https://muhammadzahidullah.github.io/madrasa_sofa/delete-account/';
+
+/// Opens a URL in the external browser. Returns false when it cannot be opened.
+typedef ExternalUrlLauncher = Future<bool> Function(Uri uri);
+
+Future<bool> _launchExternalUrl(Uri uri) async {
+  try {
+    return await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {
+    return false;
+  }
+}
+
+/// Profile/settings entry that opens the account deletion request page in the
+/// browser.
+class AccountDeletionLinkTile extends StatelessWidget {
+  final ExternalUrlLauncher launcher;
+
+  const AccountDeletionLinkTile({
+    super.key = const Key('deleteMyAccountTile'),
+    this.launcher = _launchExternalUrl,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ListTile(
+      leading: const Icon(Icons.person_remove_outlined, color: Colors.redAccent),
+      title: Text(
+        l10n.deleteMyAccount,
+        style: const TextStyle(
+          fontWeight: FontWeight.w600,
+          color: Colors.redAccent,
+        ),
+      ),
+      subtitle: Text(l10n.deleteMyAccountSubtitle),
+      trailing: const Icon(Icons.open_in_new),
+      onTap: () async {
+        final opened = await launcher(Uri.parse(accountDeletionRequestUrl));
+        if (!opened && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(l10n.deleteAccountPageOpenFailed),
+              backgroundColor: Colors.redAccent,
+            ),
+          );
+        }
+      },
+    );
+  }
 }
