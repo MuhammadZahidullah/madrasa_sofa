@@ -823,6 +823,29 @@ service cloud.firestore {
     }
 
     // ============================================================
+    // ACCOUNT DELETION REQUESTS
+    // ============================================================
+    //
+    // accountDeletionRequests/{uid}: a user's request to delete their own
+    // account (Google Play account-deletion requirement). Written only by the
+    // requestAccountDeletion / processAccountDeletion Cloud Functions and the
+    // daily scheduler (Admin SDK). Clients can only read:
+    //  - the user their own request,
+    //  - an Admin the requests of their own institution,
+    //  - a Super Admin every request (Admin requests are processed by them).
+
+    match /accountDeletionRequests/{uid} {
+      allow read: if isAuthenticated()
+        && (
+          request.auth.uid == uid
+          || isSuperAdmin()
+          || (isAdmin() && isSameTenant(resource.data.institutionId))
+        );
+
+      allow create, update, delete: if false;
+    }
+
+    // ============================================================
     // CLASSES
     // ============================================================
 

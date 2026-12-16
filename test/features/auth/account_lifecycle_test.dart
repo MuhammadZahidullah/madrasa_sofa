@@ -22,6 +22,7 @@ import 'package:madrasa_soffa/features/teachers/domain/usecases/get_teachers.dar
 import 'package:madrasa_soffa/features/teachers/domain/usecases/update_teacher.dart';
 import 'package:madrasa_soffa/features/teachers/presentation/providers/teacher_provider.dart';
 import 'package:madrasa_soffa/features/teaching_assignments/domain/entities/teaching_assignment.dart';
+import 'package:madrasa_soffa/features/auth/domain/entities/account_deletion_request.dart';
 import 'package:madrasa_soffa/l10n/app_localizations.dart';
 
 class _StatusCall {
@@ -54,6 +55,19 @@ class FakeAccountManagementRepository implements AccountManagementRepository {
     if (failWith != null) throw Exception(failWith);
     permanentDeletes.add('${type.name}:$id');
   }
+
+  // User-initiated deletion is covered in account_deletion_test.dart.
+  @override
+  Future<void> requestOwnAccountDeletion() async {}
+
+  @override
+  Future<void> processAccountDeletion(String uid) async {}
+
+  @override
+  Stream<List<AccountDeletionRequest>> watchPendingDeletionRequests({
+    String? institutionId,
+  }) =>
+      const Stream.empty();
 }
 
 /// Teacher repository whose deleteTeacher simulates the server-side soft

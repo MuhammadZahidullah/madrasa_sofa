@@ -12,7 +12,10 @@
 const admin = require("firebase-admin");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 
+const { onSchedule } = require("firebase-functions/v2/scheduler");
+
 const accountManagement = require("./account_management");
+const accountDeletion = require("./account_deletion");
 
 if (!admin.apps.length) {
   admin.initializeApp();
@@ -289,4 +292,68 @@ exports.permanentlyDeleteAccount = onCall(
       callerUid: request.auth ? request.auth.uid : null,
       data: request.data,
     })
+);
+
+/**
+ * Callable Cloud Function: requestAccountDeletion
+ *
+ * A signed-in Admin, Teacher or Student asks for their own account to be
+ * deleted. Sign-in is turned off immediately; the deletion is completed by an
+ * Admin (Super Admin for Admin accounts) or automatically after 30 days.
+ * See account_deletion.js for the full contract.
+ *
+ * Input: { confirm: true }
+ */
+exports.requestAccountDeletion = onCall(
+  {
+    region: "us-central1",
+    cors: true,
+  },
+  async (request) =>
+    accountDeletion.requestAccountDeletion({
+      db: admin.firestore(),
+      auth: admin.auth(),
+      callerUid: request.auth ? request.auth.uid : null,
+      data: request.data,
+    })
+);
+
+/**
+ * Callable Cloud Function: processAccountDeletion
+ *
+ * Completes a pending deletion request: deletes the login and users document
+ * and deletes or anonymizes the teacher/student profile.
+ *
+ * Input: { uid: string }
+ */
+exports.processAccountDeletion = onCall(
+  {
+    region: "us-central1",
+    cors: true,
+  },
+  async (request) =>
+    accountDeletion.processAccountDeletion({
+      db: admin.firestore(),
+      auth: admin.auth(),
+      callerUid: request.auth ? request.auth.uid : null,
+      data: request.data,
+    })
+);
+
+/**
+ * Scheduled Cloud Function: processOverdueAccountDeletions
+ *
+ * Once a day, completes every pending deletion request older than 30 days.
+ */
+exports.processOverdueAccountDeletions = onSchedule(
+  {
+    region: "us-central1",
+    schedule: "every 24 hours",
+  },
+  async () => {
+    await accountDeletion.processOverdueAccountDeletions({
+      db: admin.firestore(),
+      auth: admin.auth(),
+    });
+  }
 );

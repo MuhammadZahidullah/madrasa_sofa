@@ -4122,6 +4122,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not update the account. Check your connection and try again.'**
   String get accountActionFailed;
+
+  /// No description provided for @deleteMyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get deleteMyAccount;
+
+  /// No description provided for @deleteMyAccountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request permanent deletion of your account and personal details'**
+  String get deleteMyAccountSubtitle;
+
+  /// No description provided for @deleteAccountDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountDialogTitle;
+
+  /// No description provided for @deleteAccountDialogMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sign-in will be turned off immediately and you will be signed out. Your institution\'s admin will complete the deletion, or it will be completed automatically within 30 days.\n\nDeleted: your login, your user profile and your personal details (name, father\'s name, phone, address and email).\n\nKept by your institution for its records for up to 5 years, without your name: attendance, marks, fee and lesson-progress records.'**
+  String get deleteAccountDialogMessage;
+
+  /// No description provided for @deleteAccountConfirmCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand that this cannot be undone'**
+  String get deleteAccountConfirmCheckbox;
+
+  /// No description provided for @requestDeletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Request deletion'**
+  String get requestDeletion;
+
+  /// No description provided for @deletionRequestedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion requested'**
+  String get deletionRequestedTitle;
+
+  /// No description provided for @deletionRequestedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account deletion request has been received and your sign-in has been turned off. You will now be signed out.'**
+  String get deletionRequestedMessage;
+
+  /// No description provided for @lastAdminDeletionError.
+  ///
+  /// In en, this message translates to:
+  /// **'You are the only active admin of this institution. Add another admin first, or contact support.'**
+  String get lastAdminDeletionError;
+
+  /// No description provided for @deletionRequestedReactivateError.
+  ///
+  /// In en, this message translates to:
+  /// **'This user has requested account deletion, so the account cannot be reactivated.'**
+  String get deletionRequestedReactivateError;
+
+  /// No description provided for @accountDeletedError.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has been deleted and cannot be reactivated.'**
+  String get accountDeletedError;
+
+  /// No description provided for @adminRequestNeedsSuperAdminError.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion requests from admin accounts are handled by the super admin.'**
+  String get adminRequestNeedsSuperAdminError;
+
+  /// No description provided for @requestNotPendingError.
+  ///
+  /// In en, this message translates to:
+  /// **'This request has already been completed.'**
+  String get requestNotPendingError;
+
+  /// No description provided for @accountDeletionRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Deletion Requests'**
+  String get accountDeletionRequests;
+
+  /// No description provided for @accountDeletionRequestsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and complete users\' deletion requests'**
+  String get accountDeletionRequestsSubtitle;
+
+  /// No description provided for @noPendingDeletionRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending deletion requests'**
+  String get noPendingDeletionRequests;
+
+  /// No description provided for @deletionRequestedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested: {date}'**
+  String deletionRequestedOn(String date);
+
+  /// No description provided for @deletionDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic deletion: {date}'**
+  String deletionDueOn(String date);
+
+  /// No description provided for @completeDeletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete now'**
+  String get completeDeletion;
+
+  /// No description provided for @completeDeletionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this account now?'**
+  String get completeDeletionTitle;
+
+  /// No description provided for @completeDeletionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s login and personal details will be deleted. Attendance, marks and fee records are kept without the name. This cannot be undone.'**
+  String completeDeletionMessage(String name);
+
+  /// No description provided for @accountDeletionCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted'**
+  String get accountDeletionCompleted;
 }
 
 class _AppLocalizationsDelegate

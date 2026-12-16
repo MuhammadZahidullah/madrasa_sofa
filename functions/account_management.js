@@ -201,6 +201,16 @@ async function updateAuthAccounts(auth, uids, isActive) {
   return results;
 }
 
+async function hasPendingDeletionRequest(db, userDocs) {
+  for (const doc of userDocs) {
+    const snap = await db.collection("accountDeletionRequests").doc(doc.id).get();
+    if (snap.exists && (snap.data() || {}).status === "pending") {
+      return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Soft deactivation / reactivation of a teacher or student account.
  */
@@ -222,6 +232,9 @@ async function setAccountStatus({ db, auth, callerUid, data, now }) {
     targetId,
     institutionId
   );
+  if (target.data.isDeleted === true) {
+    throw new HttpsError("failed-precondition", "account-deleted");
+  }
   const userDocs = await findLinkedUserDocs(
     db,
     config,
@@ -229,6 +242,11 @@ async function setAccountStatus({ db, auth, callerUid, data, now }) {
     target.data,
     institutionId
   );
+  if (isActive && (await hasPendingDeletionRequest(db, userDocs))) {
+    // The person asked for their account to be deleted; it must not be
+    // switched back on behind their back.
+    throw new HttpsError("failed-precondition", "deletion-requested");
+  }
 
   // 1. Firestore first: rules read users/{uid}.isActive, so this is what
   //    denies access immediately, even before Auth tokens expire.
@@ -427,4 +445,11 @@ module.exports = {
   setAccountStatus,
   permanentlyDeleteAccount,
   HISTORY_REFERENCES,
+  // Shared with account_deletion.js.
+  TARGET_TYPES,
+  assertActiveInstitutionAdmin,
+  findLinkedUserDocs,
+  collectAuthUids,
+  updateAuthAccounts,
+  findHistory,
 };

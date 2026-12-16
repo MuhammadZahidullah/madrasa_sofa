@@ -1,3 +1,5 @@
+import 'package:madrasa_soffa/features/auth/domain/entities/account_deletion_request.dart';
+
 /// The kinds of institution accounts an Admin can deactivate, reactivate or
 /// permanently delete.
 enum ManagedAccountType { teacher, student }
@@ -19,6 +21,20 @@ abstract class AccountManagementRepository {
     required ManagedAccountType type,
     required String id,
   });
+
+  /// The signed-in user asks for their own account to be deleted. Sign-in is
+  /// turned off immediately; deletion is completed by an Admin or
+  /// automatically after 30 days.
+  Future<void> requestOwnAccountDeletion();
+
+  /// Completes the pending deletion request of the user [uid].
+  Future<void> processAccountDeletion(String uid);
+
+  /// Pending deletion requests of [institutionId], or of every institution
+  /// when it is null (Super Admin), soonest due first.
+  Stream<List<AccountDeletionRequest>> watchPendingDeletionRequests({
+    String? institutionId,
+  });
 }
 
 /// Error codes returned by account lifecycle operations. The presentation
@@ -29,4 +45,9 @@ class AccountManagementErrorCodes {
   static const permissionDenied = 'permission-denied';
   static const notFound = 'account-not-found';
   static const failed = 'account-action-failed';
+  static const lastAdmin = 'last-admin';
+  static const deletionRequested = 'deletion-requested';
+  static const accountDeleted = 'account-deleted';
+  static const adminRequestNeedsSuperAdmin = 'admin-request-needs-super-admin';
+  static const requestNotPending = 'request-not-pending';
 }

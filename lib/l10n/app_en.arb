@@ -875,5 +875,48 @@
   "accountHasHistoryError": "This account has attendance, marks, fee or progress records and cannot be permanently deleted. Keep it deactivated.",
   "accountMustBeDeactivatedError": "Deactivate the account before deleting it permanently.",
   "accountNotFoundError": "Account not found in your institution.",
-  "accountActionFailed": "Could not update the account. Check your connection and try again."
+  "accountActionFailed": "Could not update the account. Check your connection and try again.",
+  "deleteMyAccount": "Delete my account",
+  "deleteMyAccountSubtitle": "Request permanent deletion of your account and personal details",
+  "deleteAccountDialogTitle": "Delete your account?",
+  "deleteAccountDialogMessage": "Your sign-in will be turned off immediately and you will be signed out. Your institution's admin will complete the deletion, or it will be completed automatically within 30 days.\n\nDeleted: your login, your user profile and your personal details (name, father's name, phone, address and email).\n\nKept by your institution for its records for up to 5 years, without your name: attendance, marks, fee and lesson-progress records.",
+  "deleteAccountConfirmCheckbox": "I understand that this cannot be undone",
+  "requestDeletion": "Request deletion",
+  "deletionRequestedTitle": "Deletion requested",
+  "deletionRequestedMessage": "Your account deletion request has been received and your sign-in has been turned off. You will now be signed out.",
+  "lastAdminDeletionError": "You are the only active admin of this institution. Add another admin first, or contact support.",
+  "deletionRequestedReactivateError": "This user has requested account deletion, so the account cannot be reactivated.",
+  "accountDeletedError": "This account has been deleted and cannot be reactivated.",
+  "adminRequestNeedsSuperAdminError": "Deletion requests from admin accounts are handled by the super admin.",
+  "requestNotPendingError": "This request has already been completed.",
+  "accountDeletionRequests": "Account Deletion Requests",
+  "accountDeletionRequestsSubtitle": "Review and complete users' deletion requests",
+  "noPendingDeletionRequests": "No pending deletion requests",
+  "deletionRequestedOn": "Requested: {date}",
+  "@deletionRequestedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deletionDueOn": "Automatic deletion: {date}",
+  "@deletionDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "completeDeletion": "Delete now",
+  "completeDeletionTitle": "Delete this account now?",
+  "completeDeletionMessage": "{name}'s login and personal details will be deleted. Attendance, marks and fee records are kept without the name. This cannot be undone.",
+  "@completeDeletionMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountDeletionCompleted": "Account deleted"
 }
