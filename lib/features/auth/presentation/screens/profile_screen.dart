@@ -3,8 +3,10 @@ import 'package:provider/provider.dart';
 import 'package:madrasa_soffa/core/localization/locale_provider.dart';
 import 'package:madrasa_soffa/core/theme/app_theme.dart';
 import 'package:madrasa_soffa/features/auth/domain/entities/app_user.dart';
+import 'package:madrasa_soffa/features/auth/presentation/providers/account_deletion_provider.dart';
 import 'package:madrasa_soffa/features/auth/presentation/providers/auth_provider.dart';
 import 'package:madrasa_soffa/features/auth/presentation/screens/change_password_screen.dart';
+import 'package:madrasa_soffa/features/auth/presentation/widgets/account_action_dialogs.dart';
 import 'package:madrasa_soffa/l10n/app_localizations.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -280,21 +282,59 @@ class ProfileScreen extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
-            child: ListTile(
-              leading:
-                  const Icon(Icons.lock_outline, color: AppTheme.primaryColor),
-              title: Text(
-                l10n.changePassword,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const ChangePasswordScreen(),
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.lock_outline,
+                      color: AppTheme.primaryColor),
+                  title: Text(
+                    l10n.changePassword,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
-                );
-              },
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const ChangePasswordScreen(),
+                      ),
+                    );
+                  },
+                ),
+                // Super Admin accounts are platform accounts and are not
+                // deleted through the institution request flow.
+                if (_canRequestDeletion(user)) ...[
+                  const Divider(height: 1),
+                  Consumer<AccountDeletionProvider>(
+                    builder: (context, deletionProvider, _) => ListTile(
+                      key: const Key('deleteMyAccountTile'),
+                      leading: const Icon(Icons.person_remove_outlined,
+                          color: Colors.redAccent),
+                      title: Text(
+                        l10n.deleteMyAccount,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: Colors.redAccent,
+                        ),
+                      ),
+                      subtitle: Text(l10n.deleteMyAccountSubtitle),
+                      trailing: deletionProvider.isSubmitting
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.chevron_right),
+                      onTap: deletionProvider.isSubmitting
+                          ? null
+                          : () => _handleDeleteAccount(
+                                context,
+                                authProvider,
+                                deletionProvider,
+                              ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
           const SizedBox(height: 20),
@@ -496,6 +536,54 @@ class ProfileScreen extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  bool _canRequestDeletion(AppUser user) {
+    const roles = {'admin', 'teacher', 'student'};
+    return roles.contains(user.role.toLowerCase());
+  }
+
+  Future<void> _handleDeleteAccount(
+    BuildContext context,
+    AuthProvider authProvider,
+    AccountDeletionProvider deletionProvider,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showRequestAccountDeletionDialog(context);
+    if (!confirmed || !context.mounted) return;
+
+    final success = await deletionProvider.requestOwnDeletion();
+    if (!context.mounted) return;
+
+    if (!success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            accountActionErrorMessage(l10n, deletionProvider.error),
+          ),
+          backgroundColor: Colors.redAccent,
+        ),
+      );
+      return;
+    }
+
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(l10n.deletionRequestedTitle),
+        content: Text(l10n.deletionRequestedMessage),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.ok),
+          ),
+        ],
+      ),
+    );
+    if (!context.mounted) return;
+    await _handleLogout(context, authProvider);
   }
 
   Future<void> _handleLogout(

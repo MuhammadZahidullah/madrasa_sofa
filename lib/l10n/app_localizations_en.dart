@@ -2156,4 +2156,86 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountActionFailed =>
       'Could not update the account. Check your connection and try again.';
+
+  @override
+  String get deleteMyAccount => 'Delete my account';
+
+  @override
+  String get deleteMyAccountSubtitle =>
+      'Request permanent deletion of your account and personal details';
+
+  @override
+  String get deleteAccountDialogTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountDialogMessage =>
+      'Your sign-in will be turned off immediately and you will be signed out. Your institution\'s admin will complete the deletion, or it will be completed automatically within 30 days.\n\nDeleted: your login, your user profile and your personal details (name, father\'s name, phone, address and email).\n\nKept by your institution for its records for up to 5 years, without your name: attendance, marks, fee and lesson-progress records.';
+
+  @override
+  String get deleteAccountConfirmCheckbox =>
+      'I understand that this cannot be undone';
+
+  @override
+  String get requestDeletion => 'Request deletion';
+
+  @override
+  String get deletionRequestedTitle => 'Deletion requested';
+
+  @override
+  String get deletionRequestedMessage =>
+      'Your account deletion request has been received and your sign-in has been turned off. You will now be signed out.';
+
+  @override
+  String get lastAdminDeletionError =>
+      'You are the only active admin of this institution. Add another admin first, or contact support.';
+
+  @override
+  String get deletionRequestedReactivateError =>
+      'This user has requested account deletion, so the account cannot be reactivated.';
+
+  @override
+  String get accountDeletedError =>
+      'This account has been deleted and cannot be reactivated.';
+
+  @override
+  String get adminRequestNeedsSuperAdminError =>
+      'Deletion requests from admin accounts are handled by the super admin.';
+
+  @override
+  String get requestNotPendingError =>
+      'This request has already been completed.';
+
+  @override
+  String get accountDeletionRequests => 'Account Deletion Requests';
+
+  @override
+  String get accountDeletionRequestsSubtitle =>
+      'Review and complete users\' deletion requests';
+
+  @override
+  String get noPendingDeletionRequests => 'No pending deletion requests';
+
+  @override
+  String deletionRequestedOn(String date) {
+    return 'Requested: $date';
+  }
+
+  @override
+  String deletionDueOn(String date) {
+    return 'Automatic deletion: $date';
+  }
+
+  @override
+  String get completeDeletion => 'Delete now';
+
+  @override
+  String get completeDeletionTitle => 'Delete this account now?';
+
+  @override
+  String completeDeletionMessage(String name) {
+    return '$name\'s login and personal details will be deleted. Attendance, marks and fee records are kept without the name. This cannot be undone.';
+  }
+
+  @override
+  String get accountDeletionCompleted => 'Account deleted';
 }

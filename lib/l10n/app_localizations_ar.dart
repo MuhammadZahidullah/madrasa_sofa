@@ -2136,4 +2136,83 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get accountActionFailed =>
       'تعذّر تحديث الحساب. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get deleteMyAccount => 'حذف حسابي';
+
+  @override
+  String get deleteMyAccountSubtitle =>
+      'اطلب الحذف النهائي لحسابك وبياناتك الشخصية';
+
+  @override
+  String get deleteAccountDialogTitle => 'هل تريد حذف حسابك؟';
+
+  @override
+  String get deleteAccountDialogMessage =>
+      'سيتم إيقاف تسجيل دخولك فورًا وسيتم تسجيل خروجك. سيُكمل مسؤول مؤسستك عملية الحذف، وإلا ستكتمل تلقائيًا خلال 30 يومًا.\n\nسيتم حذف: بيانات تسجيل الدخول، وملفك الشخصي، وبياناتك الشخصية (الاسم، واسم الأب، والهاتف، والعنوان، والبريد الإلكتروني).\n\nتحتفظ مؤسستك بسجلاتها لمدة تصل إلى 5 سنوات، من دون اسمك: سجلات الحضور، والدرجات، والرسوم، وتقدّم الدروس.';
+
+  @override
+  String get deleteAccountConfirmCheckbox => 'أفهم أنه لا يمكن التراجع عن ذلك';
+
+  @override
+  String get requestDeletion => 'طلب الحذف';
+
+  @override
+  String get deletionRequestedTitle => 'تم تقديم طلب الحذف';
+
+  @override
+  String get deletionRequestedMessage =>
+      'تم استلام طلب حذف حسابك وإيقاف تسجيل دخولك. سيتم الآن تسجيل خروجك.';
+
+  @override
+  String get lastAdminDeletionError =>
+      'أنت المسؤول النشط الوحيد في هذه المؤسسة. أضف مسؤولًا آخر أولًا، أو تواصل مع الدعم.';
+
+  @override
+  String get deletionRequestedReactivateError =>
+      'طلب هذا المستخدم حذف حسابه، لذلك لا يمكن إعادة تفعيل الحساب.';
+
+  @override
+  String get accountDeletedError => 'تم حذف هذا الحساب ولا يمكن إعادة تفعيله.';
+
+  @override
+  String get adminRequestNeedsSuperAdminError =>
+      'يتولى المشرف العام معالجة طلبات حذف حسابات المسؤولين.';
+
+  @override
+  String get requestNotPendingError => 'تم إكمال هذا الطلب بالفعل.';
+
+  @override
+  String get accountDeletionRequests => 'طلبات حذف الحسابات';
+
+  @override
+  String get accountDeletionRequestsSubtitle =>
+      'راجع طلبات حذف المستخدمين وأكملها';
+
+  @override
+  String get noPendingDeletionRequests => 'لا توجد طلبات حذف معلّقة';
+
+  @override
+  String deletionRequestedOn(String date) {
+    return 'تاريخ الطلب: $date';
+  }
+
+  @override
+  String deletionDueOn(String date) {
+    return 'الحذف التلقائي: $date';
+  }
+
+  @override
+  String get completeDeletion => 'احذف الآن';
+
+  @override
+  String get completeDeletionTitle => 'هل تريد حذف هذا الحساب الآن؟';
+
+  @override
+  String completeDeletionMessage(String name) {
+    return 'سيتم حذف بيانات تسجيل دخول $name وبياناته الشخصية. تُحفظ سجلات الحضور والدرجات والرسوم من دون الاسم. لا يمكن التراجع عن ذلك.';
+  }
+
+  @override
+  String get accountDeletionCompleted => 'تم حذف الحساب';
 }

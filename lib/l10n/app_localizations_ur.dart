@@ -2172,4 +2172,87 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get accountActionFailed =>
       'اکاؤنٹ اپ ڈیٹ نہیں ہو سکا۔ اپنا انٹرنیٹ کنکشن چیک کر کے دوبارہ کوشش کریں۔';
+
+  @override
+  String get deleteMyAccount => 'میرا اکاؤنٹ حذف کریں';
+
+  @override
+  String get deleteMyAccountSubtitle =>
+      'اپنے اکاؤنٹ اور ذاتی معلومات کو مستقل طور پر حذف کرنے کی درخواست دیں';
+
+  @override
+  String get deleteAccountDialogTitle =>
+      'کیا آپ اپنا اکاؤنٹ حذف کرنا چاہتے ہیں؟';
+
+  @override
+  String get deleteAccountDialogMessage =>
+      'آپ کا سائن اِن فوراً بند کر دیا جائے گا اور آپ سائن آؤٹ ہو جائیں گے۔ آپ کے ادارے کا ایڈمن حذف کرنے کا عمل مکمل کرے گا، ورنہ یہ 30 دن کے اندر خود بخود مکمل ہو جائے گا۔\n\nحذف ہوگا: آپ کا لاگ اِن، آپ کا یوزر پروفائل اور آپ کی ذاتی معلومات (نام، والد کا نام، فون، پتہ اور ای میل)۔\n\nآپ کا ادارہ اپنے ریکارڈ کے لیے زیادہ سے زیادہ 5 سال تک، آپ کے نام کے بغیر، محفوظ رکھے گا: حاضری، نمبرات، فیس اور سبق کی پیش رفت کا ریکارڈ۔';
+
+  @override
+  String get deleteAccountConfirmCheckbox =>
+      'میں سمجھتا/سمجھتی ہوں کہ اسے واپس نہیں لیا جا سکتا';
+
+  @override
+  String get requestDeletion => 'حذف کرنے کی درخواست دیں';
+
+  @override
+  String get deletionRequestedTitle => 'حذف کرنے کی درخواست موصول ہو گئی';
+
+  @override
+  String get deletionRequestedMessage =>
+      'آپ کے اکاؤنٹ کو حذف کرنے کی درخواست موصول ہو گئی ہے اور آپ کا سائن اِن بند کر دیا گیا ہے۔ اب آپ سائن آؤٹ ہو جائیں گے۔';
+
+  @override
+  String get lastAdminDeletionError =>
+      'آپ اس ادارے کے واحد فعال ایڈمن ہیں۔ پہلے کوئی دوسرا ایڈمن شامل کریں یا سپورٹ سے رابطہ کریں۔';
+
+  @override
+  String get deletionRequestedReactivateError =>
+      'اس صارف نے اکاؤنٹ حذف کرنے کی درخواست دی ہے، اس لیے اسے دوبارہ فعال نہیں کیا جا سکتا۔';
+
+  @override
+  String get accountDeletedError =>
+      'یہ اکاؤنٹ حذف ہو چکا ہے اور اسے دوبارہ فعال نہیں کیا جا سکتا۔';
+
+  @override
+  String get adminRequestNeedsSuperAdminError =>
+      'ایڈمن اکاؤنٹس کی حذف کرنے کی درخواستیں سپر ایڈمن نمٹاتے ہیں۔';
+
+  @override
+  String get requestNotPendingError => 'یہ درخواست پہلے ہی مکمل ہو چکی ہے۔';
+
+  @override
+  String get accountDeletionRequests => 'اکاؤنٹ حذف کرنے کی درخواستیں';
+
+  @override
+  String get accountDeletionRequestsSubtitle =>
+      'صارفین کی حذف کرنے کی درخواستیں دیکھیں اور مکمل کریں';
+
+  @override
+  String get noPendingDeletionRequests =>
+      'حذف کرنے کی کوئی زیرِ التوا درخواست نہیں';
+
+  @override
+  String deletionRequestedOn(String date) {
+    return 'درخواست کی تاریخ: $date';
+  }
+
+  @override
+  String deletionDueOn(String date) {
+    return 'خودکار حذف: $date';
+  }
+
+  @override
+  String get completeDeletion => 'ابھی حذف کریں';
+
+  @override
+  String get completeDeletionTitle => 'کیا یہ اکاؤنٹ ابھی حذف کرنا ہے؟';
+
+  @override
+  String completeDeletionMessage(String name) {
+    return '$name کا لاگ اِن اور ذاتی معلومات حذف کر دی جائیں گی۔ حاضری، نمبرات اور فیس کا ریکارڈ نام کے بغیر محفوظ رہے گا۔ اسے واپس نہیں لیا جا سکتا۔';
+  }
+
+  @override
+  String get accountDeletionCompleted => 'اکاؤنٹ حذف ہو گیا';
 }

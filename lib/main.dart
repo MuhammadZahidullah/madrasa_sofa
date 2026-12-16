@@ -27,6 +27,10 @@ import 'package:madrasa_soffa/features/auth/data/datasources/account_management_
 import 'package:madrasa_soffa/features/auth/data/repositories/account_management_repository_impl.dart';
 import 'package:madrasa_soffa/features/auth/domain/usecases/set_account_active_status.dart';
 import 'package:madrasa_soffa/features/auth/domain/usecases/permanently_delete_account.dart';
+import 'package:madrasa_soffa/features/auth/domain/usecases/request_account_deletion.dart';
+import 'package:madrasa_soffa/features/auth/domain/usecases/process_account_deletion.dart';
+import 'package:madrasa_soffa/features/auth/domain/usecases/watch_pending_deletion_requests.dart';
+import 'package:madrasa_soffa/features/auth/presentation/providers/account_deletion_provider.dart';
 import 'package:madrasa_soffa/features/auth/presentation/screens/auth_wrapper.dart';
 import 'package:madrasa_soffa/features/students/data/datasources/student_remote_data_source.dart';
 import 'package:madrasa_soffa/features/students/data/repositories/student_repository_impl.dart';
@@ -163,6 +167,21 @@ class MyApp extends StatelessWidget {
               getCurrentUser: getCurrentUser,
               changePassword: changePassword,
               getTeacherById: getTeacherById,
+            );
+          },
+        ),
+        ChangeNotifierProvider(
+          create: (_) {
+            final accountRepository = AccountManagementRepositoryImpl(
+              remoteDataSource: AccountManagementRemoteDataSourceImpl(
+                firestore: FirebaseFirestore.instance,
+              ),
+            );
+            return AccountDeletionProvider(
+              requestAccountDeletion: RequestAccountDeletion(accountRepository),
+              processAccountDeletion: ProcessAccountDeletion(accountRepository),
+              watchPendingDeletionRequests:
+                  WatchPendingDeletionRequests(accountRepository),
             );
           },
         ),
